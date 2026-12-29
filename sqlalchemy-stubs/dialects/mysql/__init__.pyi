@@ -36,5 +36,6 @@ from .base import VARCHAR as VARCHAR
 from .base import YEAR as YEAR
 from .dml import Insert as Insert
 from .dml import insert as insert
+from .expression import match as match
 
 dialect: Any

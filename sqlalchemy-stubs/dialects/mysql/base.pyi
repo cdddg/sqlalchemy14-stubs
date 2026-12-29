@@ -9,6 +9,8 @@ from .enumerated import SET as SET
 from .json import JSON as JSON
 from .json import JSONIndexType as JSONIndexType
 from .json import JSONPathType as JSONPathType
+from .reserved_words import RESERVED_WORDS_MARIADB as RESERVED_WORDS_MARIADB
+from .reserved_words import RESERVED_WORDS_MYSQL as RESERVED_WORDS_MYSQL
 from .types import BIGINT as BIGINT
 from .types import BIT as BIT
 from .types import CHAR as CHAR
@@ -56,7 +58,6 @@ from ...types import VARBINARY as VARBINARY
 from ...util import compat as compat
 from ...util import topological as topological
 
-RESERVED_WORDS: Any
 AUTOCOMMIT_RE: Any
 SET_RE: Any
 MSTime = TIME
