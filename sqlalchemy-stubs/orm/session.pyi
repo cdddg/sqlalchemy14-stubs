@@ -59,14 +59,8 @@ _TSessionProtocol = TypeVar("_TSessionProtocol", bound=_SessionProtocol)
 
 _BindArguments = Mapping[str, Any]
 
-class _IdentityMap:
-    @overload
-    def __get__(self, instance: None, owner: Any) -> None: ...
-    @overload
-    def __get__(self, instance: object, owner: Any) -> WeakInstanceDict: ...
-
 class _SharedSessionProtocol(Protocol[_T]):
-    identity_map: _IdentityMap
+    identity_map: WeakInstanceDict
     autoflush: bool
     @property
     def dirty(self) -> util.IdentitySet[Any]: ...
@@ -316,7 +310,7 @@ class _SessionNoIoTypingCommon(Generic[_T]):
     def deleted(self) -> util.IdentitySet[Any]: ...
     @property
     def new(self) -> util.IdentitySet[Any]: ...
-    identity_map: _IdentityMap
+    identity_map: WeakInstanceDict
     @property
     def is_active(self) -> bool: ...
     autoflush: bool
