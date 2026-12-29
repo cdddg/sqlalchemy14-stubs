@@ -47,7 +47,7 @@ There are three environments, CI runs all of them:
 Checks of the stubs
 -------------------
 
-``test_stubs.py`` looks for names and imports inside of the stubs that do not
-exist.  A type checker silently uses ``Any`` for them.  The ones that were
+``test_stubs.py`` looks for names, imports and type arguments inside of the
+stubs that are wrong.  A type checker silently uses ``Any`` for them.  The ones that were
 there before this test are in ``known_stub_problems.txt``; remove a line when
 the problem is fixed, do not add new ones.

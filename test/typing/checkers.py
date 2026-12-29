@@ -198,7 +198,7 @@ def run(checker: str, tmp: Path) -> Errors:
 
 
 def stub_problems(tmp: Path) -> Set[str]:
-    """Names and imports inside of the stubs that do not exist.
+    """Names, imports and type arguments inside of the stubs that are wrong.
 
     A type checker does not report errors that are inside of an installed
     package, it uses Any instead.  Such a mistake is invisible in the cases.
@@ -217,6 +217,7 @@ def stub_problems(tmp: Path) -> Set[str]:
                 "reportUndefinedVariable": "error",
                 "reportMissingImports": "error",
                 "reportAttributeAccessIssue": "error",
+                "reportInvalidTypeArguments": "error",
             }
         )
     )

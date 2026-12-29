@@ -2,7 +2,7 @@ from typing import Any
 from typing import Generic
 from typing import Optional
 from typing import overload
-from typing import Sequence
+from typing import Sequence as _Sequence
 from typing import Type
 from typing import TypeVar
 from typing import Union
@@ -69,9 +69,9 @@ class FunctionElement(  # type: ignore[misc]
     def over(
         self,
         partition_by: Optional[
-            Union[_OverByType, Sequence[_OverByType]]
+            Union[_OverByType, _Sequence[_OverByType]]
         ] = ...,
-        order_by: Optional[Union[_OverByType, Sequence[_OverByType]]] = ...,
+        order_by: Optional[Union[_OverByType, _Sequence[_OverByType]]] = ...,
         rows: Optional[Any] = ...,
         range_: Optional[Any] = ...,
     ) -> Over[_TE]: ...
