@@ -1,4 +1,8 @@
 from typing import Any
+from typing import overload
+from typing import Type
+
+from typing_extensions import TypeVar
 
 from .types import TypingStringType as _StringType
 from ... import exc as exc
@@ -8,9 +12,14 @@ from ...sql import sqltypes as sqltypes
 from ...sql.base import NO_ARG as NO_ARG
 from ...sql import type_api as type_api
 
-class ENUM(type_api.NativeForEmulated, sqltypes.Enum, _StringType):
+_EV = TypeVar("_EV", default=Any)
+
+class ENUM(type_api.NativeForEmulated, sqltypes.Enum[_EV], _StringType):
     native_enum: bool = ...
-    def __init__(self, *enums: Any, **kw: Any) -> None: ...
+    @overload
+    def __init__(self: ENUM[str], *enums: str, **kw: Any) -> None: ...
+    @overload
+    def __init__(self, __enum: Type[_EV], **kw: Any) -> None: ...
     @classmethod
     def adapt_emulated_to_native(cls, impl: Any, **kw: Any): ...
 

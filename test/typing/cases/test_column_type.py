@@ -27,19 +27,23 @@ file_type = postgresql.ENUM(FileType, name="file_type")
 
 def test_enum() -> None:
     column = Column(Enum(FileType))
-    assert_type(column, "Column[Enum, None]")
+    assert_type(column, "Column[Enum[FileType], None]")
     assert isinstance(column.type, Enum)
-    assert_type(Column("a", Enum(FileType)), "Column[Enum, None]")
-    assert_type(Column(Enum), "Column[Enum, None]")
-    assert_type(Column(Enum("a", "b"), nullable=False), "Column[Enum, Never]")
+    named = Column("a", Enum(FileType))
+    assert_type(named, "Column[Enum[FileType], None]")
+    by_class: "Column[Enum]" = Column(Enum)
+    assert isinstance(by_class.type, Enum)
+    words = Column(Enum("a", "b"), nullable=False)
+    assert_type(words, "Column[Enum[str], Never]")
 
 
 def test_dialect_enum() -> None:
     column = Column(file_type)
-    assert_type(column, "Column[postgresql.ENUM, None]")
+    assert_type(column, "Column[postgresql.ENUM[FileType], None]")
     assert isinstance(column.type, postgresql.ENUM)
-    assert_type(Column("a", file_type), "Column[postgresql.ENUM, None]")
-    assert_type(Column(mysql.ENUM("a")), "Column[mysql.ENUM, None]")
+    named = Column("a", file_type)
+    assert_type(named, "Column[postgresql.ENUM[FileType], None]")
+    assert_type(Column(mysql.ENUM("a")), "Column[mysql.ENUM[str], None]")
 
 
 def test_boolean() -> None:

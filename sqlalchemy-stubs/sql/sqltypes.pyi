@@ -14,10 +14,10 @@ from typing import Optional
 from typing import overload
 from typing import Tuple
 from typing import Type
-from typing import TypeVar
 from typing import Union
 
 from typing_extensions import Literal
+from typing_extensions import TypeVar
 
 from .base import SchemaEventTarget
 from .elements import BinaryExpression
@@ -37,7 +37,9 @@ from ..util import langhelpers
 _T = TypeVar("_T")
 _TE = TypeVar("_TE", bound=TypeEngine[Any])
 _ST = TypeVar("_ST", bound=SchemaType)
-_EN = TypeVar("_EN", bound=Enum)
+_EN = TypeVar("_EN", bound=Enum[Any])
+# the class of the values, or str
+_EV = TypeVar("_EV", default=Any)
 
 _NumericType = Union[float, Decimal]
 _N = TypeVar("_N", bound=_NumericType)
@@ -266,9 +268,14 @@ class SchemaType(SchemaEventTarget):
         checkfirst: bool = ...,
     ) -> None: ...
 
-class Enum(Emulated, String, SchemaType):
-    def _typing_value(self) -> Any: ...
-    def __init__(self, *enums: Any, **kw: Any) -> None: ...
+class Enum(Emulated, String, SchemaType, Generic[_EV]):
+    enums: List[str] = ...
+    enum_class: Optional[Type[_EV]] = ...
+    def _typing_value(self) -> _EV: ...  # type: ignore[override]
+    @overload
+    def __init__(self: Enum[str], *enums: str, **kw: Any) -> None: ...
+    @overload
+    def __init__(self, __enum: Type[_EV], **kw: Any) -> None: ...
     @property
     def sort_key_function(self) -> util._SortKeyFunction: ...  # type: ignore[override]
     @property
