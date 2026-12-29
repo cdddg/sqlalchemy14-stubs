@@ -12,7 +12,6 @@ ext/mypy/plugin_c.pyi: "Optional" is unknown import symbol
 ext/mypy/plugin_t.pyi: "List" is unknown import symbol
 ext/mypy/plugin_t.pyi: "Optional" is unknown import symbol
 ext/mypy/plugin_t.pyi: "Tuple" is unknown import symbol
-orm/decl_api.pyi: "_MappedAttribute" is not a known attribute of module ".interfaces"
 processors.pyi: Import "sqlalchemy.cprocessors" could not be resolved
 schema.pyi: "conv" is unknown import symbol
 sql/elements.pyi: "Sequence" is not defined

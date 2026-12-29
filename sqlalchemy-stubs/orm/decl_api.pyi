@@ -4,10 +4,13 @@ from typing import FrozenSet
 from typing import Generic
 from typing import MutableMapping
 from typing import Optional
+from typing import overload
 from typing import Tuple
 from typing import Type
 from typing import TypeVar
 from typing import Union
+
+from typing_extensions import Protocol
 
 from . import attributes as attributes
 from . import clsregistry as clsregistry
@@ -16,29 +19,55 @@ from . import interfaces as interfaces
 from .mapper import Mapper as Mapper
 from .. import inspection as inspection
 from .. import util as util
-from ..sql import ColumnElement
 from ..sql import FromClause
 from ..sql.schema import MetaData as MetaData
 from ..util import hybridmethod as hybridmethod
 from ..util import hybridproperty as hybridproperty
 
 _T = TypeVar("_T")
+_T1 = TypeVar("_T1")
+_T_co = TypeVar("_T_co", covariant=True)
+_V_co = TypeVar("_V_co", covariant=True)
 
-def has_inherited_table(cls: type) -> bool: ...
+# In a declared_attr "cls" is an instance for a type checker, the function is not
+# a classmethod there.
+def has_inherited_table(cls: Any) -> bool: ...
 def synonym_for(name: Any, map_column: bool = ...): ...
 
-class declared_attr(interfaces._MappedAttribute, property, Generic[_T]):
+class _HasInstanceValue(Protocol[_V_co]):
+    def __get__(self, instance: object, owner: Any) -> _V_co: ...
+
+class _HasDeclaredType(Protocol[_T_co]):
+    def _typing_declared(self) -> _T_co: ...
+
+# This is also a property when the program runs.  It is not a property here,
+# because pyright ignores __get__() of a subclass of property.
+class declared_attr(interfaces.TypingMappedAttribute, Generic[_T_co]):
     __doc__: Any = ...
-    def __init__(self, fget: Any, cascading: bool = ...) -> None: ...
+    fget: Callable[[Any], _T_co]
+    def __init__(
+        self, fget: Callable[[Any], _T_co], cascading: bool = ...
+    ) -> None: ...
+    def _typing_declared(self) -> _T_co: ...
+    @overload
+    def __get__(self, instance: None, owner: Any) -> _T_co: ...
+    # a Column or a property, the value is what these return for an instance
+    @overload
     def __get__(
-        desc: Any, self: Any, cls: Any
-    ) -> Union[interfaces.MapperProperty, ColumnElement]: ...
-    def cascading(cls): ...
+        self: _HasDeclaredType[_HasInstanceValue[_V_co]],
+        instance: object,
+        owner: Any,
+    ) -> _V_co: ...
+    # anything else, like __tablename__
+    @overload
+    def __get__(self, instance: object, owner: Any) -> _T_co: ...
+    @staticmethod
+    def cascading(fn: Callable[[Any], _T1]) -> declared_attr[_T1]: ...
 
 class _stateful_declared_attr(declared_attr):
     kw: Any = ...
     def __init__(self, **kw: Any) -> None: ...
-    def __call__(self, fn: Any): ...
+    def __call__(self, fn: Callable[[Any], _T1]) -> declared_attr[_T1]: ...
 
 def declarative_mixin(cls: Type[_T]) -> Type[_T]: ...
 def declarative_base(
