@@ -1,4 +1,6 @@
 from typing import Any
+from typing import Dict
+from typing import List
 from typing import Optional
 from typing import TypeVar
 from typing import Union
@@ -65,6 +67,10 @@ class UpdateBase(
     def returning(self: _UB, *cols: Any) -> _UB: ...
     @property
     def exported_columns(self) -> ImmutableColumnCollection[Any]: ...
+    @property
+    def entity_description(self) -> Dict[str, Any]: ...
+    @property
+    def returning_column_descriptions(self) -> List[Dict[str, Any]]: ...
     def with_hint(
         self: _UB,
         text: Any,
