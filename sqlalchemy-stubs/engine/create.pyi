@@ -119,7 +119,7 @@ def create_engine(
     enable_from_linting: bool = ...,
     encoding: str = ...,
     execution_options: _ExecuteOptions = ...,
-    future: Union[bool],
+    future: bool,
     hide_parameters: bool = ...,
     implicit_returning: bool = ...,
     isolation_level: _IsolationLevel = ...,

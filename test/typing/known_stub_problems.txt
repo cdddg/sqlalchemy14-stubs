@@ -5,6 +5,7 @@ dialects/mysql/provision.pyi: Import "...testing.provision" could not be resolve
 dialects/oracle/provision.pyi: Import "...testing.provision" could not be resolved
 dialects/postgresql/provision.pyi: Import "...testing.provision" could not be resolved
 dialects/sqlite/provision.pyi: Import "...testing.provision" could not be resolved
+ext/mypy/mock_orm.pyi: Expected no type arguments for class "Mapped"
 ext/mypy/plugin.pyi: "Optional" is unknown import symbol
 ext/mypy/plugin_b.pyi: "Optional" is unknown import symbol
 ext/mypy/plugin_c.pyi: "Optional" is unknown import symbol
