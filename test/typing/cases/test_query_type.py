@@ -102,21 +102,46 @@ def test_rows() -> None:
 
 
 def test_other_entities() -> None:
-    # these change the type of the result
+    # These change the type of the result.  It is not Query[Any], because a
+    # subclass of Query has other methods.
     with new_session() as session:
         query = session.query(User)
-        assert_type(query.with_entities(User.id), "Query[Any]")
+        assert_type(query.with_entities(User.id), Any)
         assert isinstance(query.with_entities(User.id).one(), Row)
         users = session.query(User.id).with_entities(User)
-        assert_type(users.one(), User)
         assert isinstance(users.one(), User)
-        assert_type(query.add_columns(User.id), "Query[Any]")
+        assert_type(query.add_columns(User.id), Any)
         assert isinstance(query.add_columns(User.id).one(), Row)
-        assert_type(query.add_column(User.id), "Query[Any]")
-        assert_type(query.add_entity(User), "Query[Any]")
+        assert_type(query.add_column(User.id), Any)
+        assert_type(query.add_entity(User), Any)
         assert isinstance(query.add_entity(User).one(), Row)
-        assert_type(query.from_self(User.id), "Query[Any]")
+        assert_type(query.from_self(User.id), Any)
         assert isinstance(query.from_self(User.id).one(), Row)
+
+
+if TYPE_CHECKING:
+    _Query = Query[Any]
+else:
+    _Query = Query
+
+
+class PageQuery(_Query):
+    def page(self, size: int) -> List[Any]:
+        return self.limit(size).all()
+
+
+def test_subclass() -> None:
+    with new_session() as session:
+        query = PageQuery([User], session)
+        assert len(query.filter(User.id == 1).page(5)) == 1
+        assert len(query.with_entities(User.id).page(5)) == 1
+        assert len(query.with_entities(User).page(5)) == 1
+        assert len(query.add_columns(User.id).page(5)) == 1
+        assert len(query.add_column(User.id).page(5)) == 1
+        assert len(query.add_entity(User).page(5)) == 1
+        assert len(query.from_self(User.id).page(5)) == 1
+        query = query.with_entities(User.id)
+        assert isinstance(query, PageQuery)
 
 
 if TYPE_CHECKING:

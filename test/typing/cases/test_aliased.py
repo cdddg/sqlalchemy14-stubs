@@ -1,6 +1,8 @@
 """aliased() has the type of its argument."""
 
 from typing import Any
+from typing import Callable
+from typing import List
 from typing import Optional
 from typing import Type
 from typing import TYPE_CHECKING
@@ -13,12 +15,15 @@ from sqlalchemy import Integer
 from sqlalchemy import select
 from sqlalchemy import String
 from sqlalchemy import Table
+from sqlalchemy import true
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import aliased
 from sqlalchemy.orm import class_mapper
+from sqlalchemy.orm import DeclarativeMeta
 from sqlalchemy.orm import registry
 from sqlalchemy.orm import relationship
 from sqlalchemy.orm import Session
+from sqlalchemy.sql.expression import AliasedReturnsRows
 from sqlalchemy.sql.expression import FromClause
 from typing_extensions import assert_type
 
@@ -69,6 +74,22 @@ def test_relationship() -> None:
     assert "AS p ON p.id" in str(select(Group).join(parent, Group.parent))
 
 
+def test_unknown_class() -> None:
+    def names(class_: type, meta: DeclarativeMeta) -> List[str]:
+        # nothing is known about the attributes of these classes
+        other = aliased(class_)
+        stmt = select(class_).join(other, other.id == other.parent_id)
+        assert "JOIN" in str(select(aliased(meta)).join(other, true()))
+        query = session.query(class_)
+        assert_type(query.one, Callable[[], Any])
+        assert "JOIN" in str(stmt)
+        return [group.name for group in query]
+
+    with Session(engine_with_groups()) as session:
+        any_class: Any = Group
+        assert names(Group, any_class) == ["parent", "child"]
+
+
 def test_alias_of_alias() -> None:
     assert_type(aliased(aliased(Group)), Type[Group])
 
@@ -87,9 +108,11 @@ def test_subquery() -> None:
 
 def test_from_clause() -> None:
     alias = aliased(table, name="i")
-    assert_type(alias, FromClause)
+    assert_type(alias, AliasedReturnsRows)
+    assert alias.name == "i"
     assert "FROM item AS i" in str(select(alias.c.id))
-    assert_type(aliased(select(table).subquery()), FromClause)
+    assert_type(aliased(select(table).subquery()), AliasedReturnsRows)
+    assert_type(aliased(table, flat=True), FromClause)
 
 
 def test_mapper() -> None:

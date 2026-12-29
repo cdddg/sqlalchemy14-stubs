@@ -13,11 +13,11 @@ from typing import Optional
 from typing import overload
 from typing import Sequence
 from typing import Type
-from typing import TypeVar
 from typing import Union
 
 from typing_extensions import Literal
 from typing_extensions import Protocol
+from typing_extensions import TypeVar
 
 from .identity import WeakInstanceDict
 from .mapper import Mapper
@@ -41,7 +41,7 @@ from ..sql.dml import UpdateBase
 from ..sql.selectable import Select
 
 _T = TypeVar("_T")
-_M = TypeVar("_M")
+_M = TypeVar("_M", default=Any)
 _TSession = TypeVar("_TSession", bound=Session)
 _TSessionNoIoTypingCommon = TypeVar(
     "_TSessionNoIoTypingCommon", bound=_SessionNoIoTypingCommon
