@@ -1,10 +1,15 @@
 from typing import Any
+from typing import Dict
 from typing import Optional
 
 from ... import types as sqltypes
 from ...sql import functions as sqlfunc
 
-class HSTORE(sqltypes.Indexable, sqltypes.Concatenable, sqltypes.TypeEngine):
+class HSTORE(
+    sqltypes.Indexable[Dict[str, Optional[str]]],
+    sqltypes.Concatenable[Dict[str, Optional[str]]],
+    sqltypes.TypeEngine[Dict[str, Optional[str]]],
+):
     hashable: bool = ...
     text_type: Any = ...
     def __init__(self, text_type: Optional[Any] = ...) -> None: ...

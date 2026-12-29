@@ -1,8 +1,11 @@
 from typing import Any
+from typing import Generic
 from typing import Optional
 from typing import overload
 from typing import Type
+import uuid as _uuid
 
+from typing_extensions import Literal
 from typing_extensions import TypeVar
 
 from ... import exc as exc
@@ -33,6 +36,7 @@ from ...types import TEXT as TEXT
 from ...types import VARCHAR as VARCHAR
 
 _EV = TypeVar("_EV", default=Any)
+_U = TypeVar("_U", default=str)
 
 IDX_USING: Any
 AUTOCOMMIT_REGEXP: Any
@@ -96,9 +100,17 @@ class BIT(type_api.TypeEngine):
 
 PGBit = BIT
 
-class UUID(type_api.TypeEngine):
-    as_uuid: Any = ...
-    def __init__(self, as_uuid: bool = ...) -> None: ...
+class UUID(type_api.TypeEngine[Any], Generic[_U]):
+    as_uuid: bool = ...
+    # The base class is not TypeEngine[_U], the mypy plugin takes the type from
+    # there and does not know the arguments.
+    def _typing_value(self) -> _U: ...
+    @overload
+    def __init__(self: UUID[str], as_uuid: Literal[False] = ...) -> None: ...
+    @overload
+    def __init__(self: UUID[_uuid.UUID], as_uuid: Literal[True]) -> None: ...
+    @overload
+    def __init__(self: UUID[Any], as_uuid: bool) -> None: ...
     def coerce_compared_value(self, op: Any, value: Any): ...
     def bind_processor(self, dialect: Any): ...
     def result_processor(self, dialect: Any, coltype: Any): ...
