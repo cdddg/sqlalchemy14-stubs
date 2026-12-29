@@ -1,6 +1,12 @@
 # fmt: off
 from typing import Any
 from typing import Optional
+from typing import overload
+from typing import Type
+from typing import TypeVar
+from typing import Union
+
+from typing_extensions import Literal
 
 from . import attributes as attributes
 from .base import attribute_str as attribute_str
@@ -18,6 +24,7 @@ from .interfaces import ORMColumnsClauseRole as ORMColumnsClauseRole
 from .interfaces import ORMEntityColumnsClauseRole as ORMEntityColumnsClauseRole
 from .interfaces import ORMFromClauseRole as ORMFromClauseRole
 from .interfaces import PropComparator as PropComparator
+from .mapper import Mapper
 from .path_registry import PathRegistry as PathRegistry
 from .. import event as event
 from .. import inspection as inspection
@@ -34,7 +41,10 @@ from ..sql import util as sql_util
 from ..sql import visitors as visitors
 from ..sql.annotation import SupportsCloneAnnotations as SupportsCloneAnnotations
 from ..sql.base import ColumnCollection as ColumnCollection
+from ..sql.selectable import FromClause
 # fmt: on
+
+_O = TypeVar("_O")
 
 all_cascades: Any
 
@@ -139,13 +149,34 @@ class LoaderCriteriaOption(CriteriaOption):
     def process_compile_state(self, compile_state: Any) -> None: ...
     def get_global_criteria(self, attributes: Any) -> None: ...
 
+# This is an AliasedClass when the program runs.  It has the attributes of the
+# class, so the class itself is used as the type, like in SQLAlchemy 2.0.
+@overload
 def aliased(
-    element: Any,
-    alias: Optional[Any] = ...,
-    name: Optional[Any] = ...,
+    element: Type[_O],
+    alias: Optional[FromClause] = ...,
+    name: Optional[str] = ...,
     flat: bool = ...,
     adapt_on_names: bool = ...,
-): ...
+) -> Type[_O]: ...
+@overload
+def aliased(
+    element: FromClause,
+    alias: None = ...,
+    name: Optional[str] = ...,
+    flat: bool = ...,
+    adapt_on_names: Literal[False] = ...,
+) -> FromClause: ...
+
+# the class of a mapper is not known
+@overload
+def aliased(
+    element: Union[Mapper, AliasedInsp],
+    alias: Optional[FromClause] = ...,
+    name: Optional[str] = ...,
+    flat: bool = ...,
+    adapt_on_names: bool = ...,
+) -> Any: ...
 def with_polymorphic(
     base: Any,
     classes: Any,
