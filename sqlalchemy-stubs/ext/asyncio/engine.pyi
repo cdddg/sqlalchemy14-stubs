@@ -6,6 +6,9 @@ from typing import NoReturn
 from typing import Optional
 from typing import TypeVar
 
+from typing_extensions import Concatenate
+from typing_extensions import ParamSpec
+
 from .base import ProxyComparable
 from .base import StartableContext
 from .result import AsyncResult
@@ -24,6 +27,8 @@ from ...future import Connection
 from ...future import Engine
 from ...sql import Executable
 
+_P = ParamSpec("_P")
+_T = TypeVar("_T")
 _TAsyncConnection = TypeVar("_TAsyncConnection", bound=AsyncConnection)
 _TAsyncTransaction = TypeVar("_TAsyncTransaction", bound=AsyncTransaction)
 _TEngine = TypeVar("_TEngine", bound=AsyncEngine)
@@ -114,8 +119,11 @@ class AsyncConnection(
         execution_options: Optional[_ExecuteOptions] = ...,
     ) -> AsyncScalarResult: ...
     async def run_sync(
-        self, fn: Callable[..., Any], *arg: Any, **kw: Any
-    ) -> Any: ...
+        self,
+        fn: Callable[Concatenate[Connection, _P], _T],
+        *arg: _P.args,
+        **kw: _P.kwargs,
+    ) -> _T: ...
     def __await__(
         self: _TAsyncConnection,
     ) -> Generator[Any, None, _TAsyncConnection]: ...

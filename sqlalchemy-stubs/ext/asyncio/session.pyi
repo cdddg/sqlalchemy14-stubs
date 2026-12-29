@@ -12,6 +12,9 @@ from typing import Type
 from typing import TypeVar
 from typing import Union
 
+from typing_extensions import Concatenate
+from typing_extensions import ParamSpec
+
 from .base import StartableContext
 from .engine import AsyncConnection
 from .engine import AsyncEngine
@@ -39,6 +42,7 @@ from ...sql import Executable
 
 _T = TypeVar("_T")
 _M = TypeVar("_M")
+_P = ParamSpec("_P")
 _TAsyncSession = TypeVar("_TAsyncSession", bound=AsyncSession)
 _TAsyncSessionTransaction = TypeVar(
     "_TAsyncSessionTransaction", bound=AsyncSessionTransaction
@@ -241,7 +245,10 @@ class AsyncSession(
         **kw: Any,
     ) -> None: ...
     async def run_sync(
-        self, fn: Callable[..., _M], *arg: Any, **kw: Any
+        self,
+        fn: Callable[Concatenate[Session, _P], _M],
+        *arg: _P.args,
+        **kw: _P.kwargs,
     ) -> _M: ...
     async def stream(
         self,
