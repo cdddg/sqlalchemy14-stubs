@@ -1,6 +1,7 @@
 from typing import Any
 from typing import Generic
 from typing import Optional
+from typing import overload
 from typing import TypeVar
 
 from .base import TypingMappedAttribute as TypingMappedAttribute
@@ -27,6 +28,7 @@ class ORMEntityColumnsClauseRole(ORMColumnsClauseRole): ...
 class ORMFromClauseRole(roles.StrictFromClauseRole): ...
 
 _T = TypeVar("_T")
+_MP = TypeVar("_MP", bound=MapperProperty[Any])
 
 class MapperProperty(
     HasCacheKey,
@@ -35,6 +37,10 @@ class MapperProperty(
     util.MemoizedSlots,
     Generic[_T],
 ):
+    @overload
+    def __get__(self: _MP, instance: None, owner: Any) -> _MP: ...
+    @overload
+    def __get__(self, instance: object, owner: Any) -> _T: ...
     cascade: Any = ...
     is_property: bool = ...
     def setup(
