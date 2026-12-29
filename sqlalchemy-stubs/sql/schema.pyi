@@ -591,7 +591,7 @@ class Sequence(
     data_type: Optional[_TE] = ...
     @overload
     def __init__(
-        self: _Sequence[sqltypes.Integer],
+        self: Sequence[sqltypes.Integer],
         name: str,
         start: Optional[int] = ...,
         increment: Optional[int] = ...,
