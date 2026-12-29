@@ -127,6 +127,17 @@ def test_async() -> None:
     asyncio.run(main())
 
 
+def test_columns() -> None:
+    # the same object, so it still has rowcount
+    engine = create_engine("sqlite://")
+    with engine.connect() as connection:
+        result = connection.execute(text("select 1 as a, 2 as b"))
+        result = result.columns("b")
+        assert_type(result, CursorResult)
+        assert result.rowcount == -1
+        assert result.all() == [(2,)]
+
+
 if TYPE_CHECKING:
 
     async def scoped(session: async_scoped_session) -> None:

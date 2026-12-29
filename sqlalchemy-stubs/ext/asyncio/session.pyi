@@ -46,6 +46,7 @@ from ...sql.selectable import Select
 
 _T = TypeVar("_T")
 _M = TypeVar("_M")
+_S = TypeVar("_S", bound=Session)
 _P = ParamSpec("_P")
 _TAsyncSession = TypeVar("_TAsyncSession", bound=AsyncSession)
 _TAsyncSessionTransaction = TypeVar(
@@ -312,9 +313,18 @@ class AsyncSession(
         sync_session_class: Type[Session] = ...,
         **kw: Any,
     ) -> None: ...
+    @overload
     async def run_sync(
         self,
         fn: Callable[Concatenate[Session, _P], _M],
+        *arg: _P.args,
+        **kw: _P.kwargs,
+    ) -> _M: ...
+    # with sync_session_class
+    @overload
+    async def run_sync(
+        self,
+        fn: Callable[Concatenate[_S, _P], _M],
         *arg: _P.args,
         **kw: _P.kwargs,
     ) -> _M: ...

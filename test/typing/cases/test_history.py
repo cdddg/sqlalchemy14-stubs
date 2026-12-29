@@ -44,10 +44,13 @@ def test_history() -> None:
         user.name = "new"
         history = get_history(user, "name")
         assert_type(history, History)
-        assert_type(history.added, Union[Tuple[()], List[Any]])
+        assert_type(history.added, Union[Tuple[Any, ...], List[Any]])
         assert history.added == ["new"]
         assert history.unchanged == ()
         assert history.deleted == ["old"]
+        assert history.added[0] == "new"
+        assert history.deleted[0] == "old"
+        assert history[2][0] == "old"
         assert_type(history.has_changes(), bool)
         assert history.has_changes()
         assert_type(history.empty(), bool)
