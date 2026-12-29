@@ -96,7 +96,7 @@ class RelationshipProperty(StrategizedProperty[_T]):
     back_populates: Union[None, str]
     backref: Union[None, str, _BackrefResult]
     def __init__(
-        self,
+        self: RelationshipProperty[Any],
         argument: Any,
         secondary: Optional[Any] = ...,
         primaryjoin: Optional[Any] = ...,
