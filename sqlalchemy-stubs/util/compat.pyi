@@ -18,9 +18,9 @@ from typing import Type
 from typing import Union
 
 if sys.version_info >= (3, 0):
-    from _typeshed import SupportsLessThan
+    from _typeshed import SupportsRichComparison
 
-    _SortKeyFunction = Callable[[Any], SupportsLessThan]
+    _SortKeyFunction = Callable[[Any], SupportsRichComparison]
 else:
     _SortKeyFunction = Callable[[Any], Any]
 
