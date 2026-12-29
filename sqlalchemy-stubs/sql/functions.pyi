@@ -9,6 +9,7 @@ from typing import Union
 
 from typing_extensions import Protocol
 
+from . import functions as _functions
 from . import roles
 from . import sqltypes
 from . import type_api
@@ -141,14 +142,59 @@ class _FunctionGenerator:
         self, *c: Any, type_: Union[_TE, Type[_TE]], **kwargs: Any
     ) -> Function[_TE]: ...
 
-func: _FunctionGenerator
+class _GenericFunctionGenerator(_FunctionGenerator):
+    # the names that are looked up in the registry of GenericFunction
+    array_agg = _functions.array_agg
+    char_length = _functions.char_length
+    concat = _functions.concat
+    count = _functions.count
+    cume_dist = _functions.cume_dist
+    current_date = _functions.current_date
+    current_time = _functions.current_time
+    current_timestamp = _functions.current_timestamp
+    current_user = _functions.current_user
+    dense_rank = _functions.dense_rank
+    localtime = _functions.localtime
+    localtimestamp = _functions.localtimestamp
+    next_value = _functions.next_value
+    now = _functions.now
+    percent_rank = _functions.percent_rank
+    rank = _functions.rank
+    session_user = _functions.session_user
+    sysdate = _functions.sysdate
+    user = _functions.user
+    # the SQL type depends on the arguments
+    @property
+    def coalesce(self) -> Type[_functions.coalesce[Any]]: ...
+    @property
+    def cube(self) -> Type[_functions.cube[Any]]: ...
+    @property
+    def grouping_sets(self) -> Type[_functions.grouping_sets[Any]]: ...
+    @property
+    def max(self) -> Type[_functions.max[Any]]: ...
+    @property
+    def min(self) -> Type[_functions.min[Any]]: ...
+    @property
+    def mode(self) -> Type[_functions.mode[Any]]: ...
+    @property
+    def percentile_cont(self) -> Type[_functions.percentile_cont[Any]]: ...
+    @property
+    def percentile_disc(self) -> Type[_functions.percentile_disc[Any]]: ...
+    @property
+    def random(self) -> Type[_functions.random[Any]]: ...
+    @property
+    def rollup(self) -> Type[_functions.rollup[Any]]: ...
+    @property
+    def sum(self) -> Type[_functions.sum[Any]]: ...
+
+func: _GenericFunctionGenerator
 modifier: _FunctionGenerator
 
 class _TypeDescriptor(Protocol[_T_co]):
     @overload
     def __get__(self, instance: None, owner: Any) -> _T_co: ...
     @overload
-    def __get__(self, instance: GenericFunction[_TE], owner: Any) -> _TE: ...
+    def __get__(self, instance: Function[_TE], owner: Any) -> _TE: ...
 
 class Function(FunctionElement[_TE]):
     __visit_name__: str = ...
