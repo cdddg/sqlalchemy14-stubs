@@ -15,6 +15,7 @@ from .result import AsyncResult
 from .result import AsyncScalarResult
 from ..._typing import TypingExecuteOptions as _ExecuteOptions
 from ..._typing import TypingExecuteParams as _ExecuteParams
+from ...engine import CursorResult
 from ...engine import Dialect
 from ...engine import Result
 from ...engine import ScalarResult
@@ -99,7 +100,7 @@ class AsyncConnection(
         statement: Executable,
         parameters: Optional[_ExecuteParams] = ...,
         execution_options: Optional[_ExecuteOptions] = ...,
-    ) -> Result: ...
+    ) -> CursorResult: ...
     async def scalar(
         self,
         statement: Executable,

@@ -28,6 +28,7 @@ from .. import util
 from .._typing import TypingExecuteOptions as _ExecuteOptions
 from .._typing import TypingExecuteParams as _ExecuteParams
 from ..engine import Connection
+from ..engine import CursorResult
 from ..engine import Engine
 from ..engine import Result
 from ..engine import ScalarResult
@@ -35,6 +36,7 @@ from ..ext.asyncio import AsyncConnection, AsyncEngine
 from ..sql import ClauseElement
 from ..sql import Executable
 from ..sql.base import Options
+from ..sql.dml import UpdateBase
 
 _T = TypeVar("_T")
 _M = TypeVar("_M")
@@ -367,6 +369,18 @@ class _SessionTypingCommon(
         **kw: Any,
     ) -> Connection: ...
     def delete(self, instance: Any) -> None: ...
+    @overload
+    def execute(
+        self,
+        statement: UpdateBase,
+        params: Optional[_ExecuteParams] = ...,
+        execution_options: Optional[_ExecuteOptions] = ...,
+        bind_arguments: Optional[_BindArguments] = ...,
+        _parent_execute_state: Optional[Any] = ...,
+        _add_event: Optional[Any] = ...,
+        **kw: Any,
+    ) -> CursorResult: ...
+    @overload
     def execute(
         self,
         statement: Executable,
