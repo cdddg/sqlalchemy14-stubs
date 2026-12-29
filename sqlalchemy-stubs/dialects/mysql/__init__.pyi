@@ -1,5 +1,3 @@
-from typing import Any
-
 from .base import BIGINT as BIGINT
 from .base import BINARY as BINARY
 from .base import BIT as BIT
@@ -37,5 +35,4 @@ from .base import YEAR as YEAR
 from .dml import Insert as Insert
 from .dml import insert as insert
 from .expression import match as match
-
-dialect: Any
+from .mysqldb import dialect as dialect

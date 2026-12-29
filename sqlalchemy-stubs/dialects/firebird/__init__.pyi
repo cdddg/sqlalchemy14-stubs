@@ -1,5 +1,3 @@
-from typing import Any
-
 from sqlalchemy.dialects.firebird.base import BIGINT as BIGINT
 from sqlalchemy.dialects.firebird.base import BLOB as BLOB
 from sqlalchemy.dialects.firebird.base import CHAR as CHAR
@@ -11,5 +9,4 @@ from sqlalchemy.dialects.firebird.base import TEXT as TEXT
 from sqlalchemy.dialects.firebird.base import TIME as TIME
 from sqlalchemy.dialects.firebird.base import TIMESTAMP as TIMESTAMP
 from sqlalchemy.dialects.firebird.base import VARCHAR as VARCHAR
-
-dialect: Any
+from sqlalchemy.dialects.firebird.fdb import dialect as dialect

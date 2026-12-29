@@ -1,5 +1,3 @@
-from typing import Any
-
 from .base import BLOB as BLOB
 from .base import BOOLEAN as BOOLEAN
 from .base import CHAR as CHAR
@@ -18,5 +16,4 @@ from .base import TIMESTAMP as TIMESTAMP
 from .base import VARCHAR as VARCHAR
 from .dml import Insert as Insert
 from .dml import insert as insert
-
-dialect: Any
+from .pysqlite import dialect as dialect

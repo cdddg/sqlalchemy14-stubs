@@ -1,5 +1,3 @@
-from typing import Any
-
 from .base import BFILE as BFILE
 from .base import BINARY_DOUBLE as BINARY_DOUBLE
 from .base import BINARY_FLOAT as BINARY_FLOAT
@@ -21,5 +19,4 @@ from .base import ROWID as ROWID
 from .base import TIMESTAMP as TIMESTAMP
 from .base import VARCHAR as VARCHAR
 from .base import VARCHAR2 as VARCHAR2
-
-dialect: Any
+from .cx_oracle import dialect as dialect

@@ -1,5 +1,3 @@
-from typing import Any
-
 from .base import BIGINT as BIGINT
 from .base import BINARY as BINARY
 from .base import BIT as BIT
@@ -33,5 +31,4 @@ from .base import UNIQUEIDENTIFIER as UNIQUEIDENTIFIER
 from .base import VARBINARY as VARBINARY
 from .base import VARCHAR as VARCHAR
 from .base import XML as XML
-
-dialect: Any
+from .pyodbc import dialect as dialect
