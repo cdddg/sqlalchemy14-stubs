@@ -1,5 +1,9 @@
 from typing import Any
 from typing import Optional
+from typing import overload
+from typing import Type
+
+from typing_extensions import TypeVar
 
 from ... import exc as exc
 from ... import schema as schema
@@ -27,6 +31,8 @@ from ...types import REAL as REAL
 from ...types import SMALLINT as SMALLINT
 from ...types import TEXT as TEXT
 from ...types import VARCHAR as VARCHAR
+
+_EV = TypeVar("_EV", default=Any)
 
 IDX_USING: Any
 AUTOCOMMIT_REGEXP: Any
@@ -101,10 +107,13 @@ PGUuid = UUID
 
 class TSVECTOR(type_api.TypeEngine): ...
 
-class ENUM(type_api.NativeForEmulated, sqltypes.Enum):
+class ENUM(type_api.NativeForEmulated, sqltypes.Enum[_EV]):
     native_enum: bool = ...
     create_type: Any = ...
-    def __init__(self, *enums: Any, **kw: Any) -> None: ...
+    @overload
+    def __init__(self: ENUM[str], *enums: str, **kw: Any) -> None: ...
+    @overload
+    def __init__(self, __enum: Type[_EV], **kw: Any) -> None: ...
     @classmethod
     def adapt_emulated_to_native(cls, impl: Any, **kw: Any): ...
     def create(
