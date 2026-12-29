@@ -67,6 +67,33 @@ def test_session() -> None:
     asyncio.run(go())
 
 
+class CountSession(Session):
+    def count(self) -> int:
+        return len(self.execute(select(User)).all())
+
+
+def count_users(session: CountSession, more: int = 0) -> int:
+    return session.count() + more
+
+
+def test_session_class() -> None:
+    async def go() -> None:
+        engine = create_async_engine("sqlite+aiosqlite://")
+        async with engine.begin() as connection:
+            await connection.run_sync(reg.metadata.create_all)
+            async with AsyncSession(
+                connection, sync_session_class=CountSession
+            ) as session:
+                await session.run_sync(add_users, 2)
+                count = await session.run_sync(count_users)
+                assert_type(count, int)
+                assert count == 2
+                assert await session.run_sync(count_users, more=1) == 3
+        await engine.dispose()
+
+    asyncio.run(go())
+
+
 def test_connection() -> None:
     async def go() -> None:
         engine = create_async_engine("sqlite+aiosqlite://")
@@ -96,8 +123,10 @@ if TYPE_CHECKING:
         await session.run_sync(add_users)  # E
         await session.run_sync(add_users, 1, 2)  # E
         await session.run_sync(add_users, 1, commit=True)  # E
-        await session.run_sync(scalar, 1)  # E
+        # Pyrefly does not check the bound of the TypeVar for the session
+        await session.run_sync(scalar, 1)  # E[mypy,mypy-plugin,pyright]
         await session.run_sync("add_users")  # E
+        await session.run_sync(count_users, "1")  # E
         await connection.run_sync(scalar, "5")  # E
         await connection.run_sync(scalar)  # E
         await connection.run_sync(add_users, 1)  # E
