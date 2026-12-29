@@ -15,6 +15,7 @@ from .cursor import BufferedRowResultProxy as BufferedRowResultProxy
 from .cursor import CursorResult as CursorResult
 from .cursor import FullyBufferedResultProxy as FullyBufferedResultProxy
 from .cursor import LegacyCursorResult as LegacyCursorResult
+from .cursor import ResultProxy as ResultProxy
 from .interfaces import AdaptedConnection as AdaptedConnection
 from .interfaces import Compiled as Compiled
 from .interfaces import Connectable as Connectable
@@ -26,6 +27,7 @@ from .interfaces import TypeCompiler as TypeCompiler
 from .mock import create_mock_engine as create_mock_engine
 from .reflection import Inspector as Inspector
 from .result import ChunkedIteratorResult as ChunkedIteratorResult
+from .result import FilterResult as FilterResult
 from .result import FrozenResult as FrozenResult
 from .result import IteratorResult as IteratorResult
 from .result import MappingResult as MappingResult
