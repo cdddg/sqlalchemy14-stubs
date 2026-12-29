@@ -1,18 +1,22 @@
 from typing import Any
+from typing import TypeVar
 
 from ... import util as util
+from ...sql.base import ImmutableColumnCollection
 from ...sql.dml import Insert as StandardInsert
 from ...sql.elements import ClauseElement
+
+_I = TypeVar("_I", bound=Insert)
 
 class Insert(StandardInsert):
     stringify_dialect: str = ...
     @property
-    def inserted(self): ...
+    def inserted(self) -> ImmutableColumnCollection[Any]: ...
     @util.memoized_property
     def inserted_alias(self): ...
-    def on_duplicate_key_update(self, *args: Any, **kw: Any) -> None: ...
+    def on_duplicate_key_update(self: _I, *args: Any, **kw: Any) -> _I: ...
 
-insert: Any
+insert = Insert
 
 class OnDuplicateClause(ClauseElement):
     __visit_name__: str = ...

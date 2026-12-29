@@ -1,43 +1,49 @@
 from typing import Any
-from typing import Mapping
+from typing import Dict
+from typing import Iterable
 from typing import Optional
-from typing import Sequence
+from typing import TypeVar
 from typing import Union
 
 from . import ExcludeConstraint
-from ... import Column
 from ... import Constraint
 from ... import Index
 from ... import util as util
+from ...sql.base import ColumnCollection
+from ...sql.base import ImmutableColumnCollection
 from ...sql.dml import Insert as StandardInsert
 from ...sql.elements import ClauseElement
-from ...sql.elements import ColumnElement
-from ...sql.functions import GenericFunction
+
+_I = TypeVar("_I", bound=Insert)
+# the constructor checks for a dict
+_SetType = Union[Dict[Any, Any], ColumnCollection[Any]]
+_IndexElements = Iterable[Union[str, ClauseElement]]
+_Where = Union[str, ClauseElement]
 
 class Insert(StandardInsert):
     stringify_dialect: str = ...
     @util.memoized_property
-    def excluded(self): ...
+    def excluded(self) -> ImmutableColumnCollection[Any]: ...
     def on_conflict_do_update(
-        self,
+        self: _I,
         constraint: Optional[
             Union[str, Index, Constraint, ExcludeConstraint]
         ] = ...,
-        index_elements: Sequence[Union[str, Column]] = ...,
-        index_where: Optional[ClauseElement] = ...,
-        set_: Mapping[str, Union[ColumnElement, GenericFunction]] = ...,
-        where: Optional[ClauseElement] = ...,
-    ) -> "Insert": ...
+        index_elements: Optional[_IndexElements] = ...,
+        index_where: Optional[_Where] = ...,
+        set_: Optional[_SetType] = ...,
+        where: Optional[_Where] = ...,
+    ) -> _I: ...
     def on_conflict_do_nothing(
-        self,
+        self: _I,
         constraint: Optional[
             Union[str, Index, Constraint, ExcludeConstraint]
         ] = ...,
-        index_elements: Optional[Sequence[Union[str, Column]]] = ...,
-        index_where: Optional[Any] = ...,
-    ) -> "Insert": ...
+        index_elements: Optional[_IndexElements] = ...,
+        index_where: Optional[_Where] = ...,
+    ) -> _I: ...
 
-insert: Any
+insert = Insert
 
 class OnConflictClause(ClauseElement):
     stringify_dialect: str = ...
@@ -49,8 +55,8 @@ class OnConflictClause(ClauseElement):
         constraint: Optional[
             Union[str, Index, Constraint, ExcludeConstraint]
         ] = ...,
-        index_elements: Optional[Sequence[Union[str, Column]]] = ...,
-        index_where: Optional[Any] = ...,
+        index_elements: Optional[_IndexElements] = ...,
+        index_where: Optional[_Where] = ...,
     ) -> None: ...
 
 class OnConflictDoNothing(OnConflictClause):
@@ -65,8 +71,8 @@ class OnConflictDoUpdate(OnConflictClause):
         constraint: Optional[
             Union[str, Index, Constraint, ExcludeConstraint]
         ] = ...,
-        index_elements: Optional[Sequence[Union[str, Column]]] = ...,
-        index_where: Optional[Any] = ...,
-        set_: Mapping[str, Union[ColumnElement, GenericFunction]] = ...,
-        where: Optional[ClauseElement] = ...,
+        index_elements: Optional[_IndexElements] = ...,
+        index_where: Optional[_Where] = ...,
+        set_: Optional[_SetType] = ...,
+        where: Optional[_Where] = ...,
     ) -> None: ...
