@@ -56,8 +56,8 @@ def test_value() -> None:
 
 def test_column() -> None:
     named = Column("tags", ARRAY(String))
-    assert_type(named, "Column[ARRAY[str]]")
-    assert_type(Column(ARRAY(Integer)), "Column[ARRAY[int]]")
+    assert_type(named, "Column[ARRAY[str], None]")
+    assert_type(Column(ARRAY(Integer)), "Column[ARRAY[int], None]")
     assert isinstance(named.type, ARRAY)
 
 

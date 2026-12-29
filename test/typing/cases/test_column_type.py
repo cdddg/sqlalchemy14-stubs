@@ -14,6 +14,7 @@ from sqlalchemy.dialects import mysql
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.sql.sqltypes import NullType
 from typing_extensions import assert_type
+from typing_extensions import Never
 
 
 class FileType(str, enum.Enum):
@@ -26,46 +27,50 @@ file_type = postgresql.ENUM(FileType, name="file_type")
 
 def test_enum() -> None:
     column = Column(Enum(FileType))
-    assert_type(column, "Column[Enum]")
+    assert_type(column, "Column[Enum, None]")
     assert isinstance(column.type, Enum)
-    assert_type(Column("a", Enum(FileType)), "Column[Enum]")
-    assert_type(Column(Enum), "Column[Enum]")
-    assert_type(Column(Enum("a", "b"), nullable=False), "Column[Enum]")
+    assert_type(Column("a", Enum(FileType)), "Column[Enum, None]")
+    assert_type(Column(Enum), "Column[Enum, None]")
+    assert_type(Column(Enum("a", "b"), nullable=False), "Column[Enum, Never]")
 
 
 def test_dialect_enum() -> None:
     column = Column(file_type)
-    assert_type(column, "Column[postgresql.ENUM]")
+    assert_type(column, "Column[postgresql.ENUM, None]")
     assert isinstance(column.type, postgresql.ENUM)
-    assert_type(Column("a", file_type), "Column[postgresql.ENUM]")
-    assert_type(Column(mysql.ENUM("a")), "Column[mysql.ENUM]")
+    assert_type(Column("a", file_type), "Column[postgresql.ENUM, None]")
+    assert_type(Column(mysql.ENUM("a")), "Column[mysql.ENUM, None]")
 
 
 def test_boolean() -> None:
     column = Column(Boolean())
-    assert_type(column, "Column[Boolean]")
+    assert_type(column, "Column[Boolean, None]")
     assert isinstance(column.type, Boolean)
-    assert_type(Column("a", Boolean(), default=True), "Column[Boolean]")
-    assert_type(Column(Boolean), "Column[Boolean]")
+    assert_type(Column("a", Boolean(), default=True), "Column[Boolean, None]")
+    assert_type(Column(Boolean), "Column[Boolean, None]")
 
 
 def test_type_and_schema_items() -> None:
     column = Column(Integer(), ForeignKey("a.id"), index=True)
-    assert_type(column, "Column[Integer]")
+    assert_type(column, "Column[Integer, None]")
     assert isinstance(column.type, Integer)
     column = Column("a", Integer, ForeignKey("a.id"))
-    assert_type(column, "Column[Integer]")
-    assert_type(Column(Boolean(), CheckConstraint("a")), "Column[Boolean]")
+    assert_type(column, "Column[Integer, None]")
+    assert_type(
+        Column(Boolean(), CheckConstraint("a")), "Column[Boolean, None]"
+    )
 
 
 def test_no_type() -> None:
     column = Column(ForeignKey("a.id"))
-    assert_type(column, "Column[NullType]")
+    assert_type(column, "Column[NullType, None]")
     assert isinstance(column.type, NullType)
-    assert_type(Column("a", ForeignKey("a.id")), "Column[NullType]")
-    assert_type(Column("a"), "Column[NullType]")
-    assert_type(Column(), "Column[NullType]")
-    assert_type(Column(ForeignKey("a.id"), index=True), "Column[NullType]")
+    assert_type(Column("a", ForeignKey("a.id")), "Column[NullType, None]")
+    assert_type(Column("a"), "Column[NullType, None]")
+    assert_type(Column(), "Column[NullType, None]")
+    assert_type(
+        Column(ForeignKey("a.id"), index=True), "Column[NullType, None]"
+    )
 
 
 if TYPE_CHECKING:

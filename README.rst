@@ -21,6 +21,9 @@ as the Dropbox stubs for the initial release.
 See the Mypy plugin documentation at https://docs.sqlalchemy.org/en/14/orm/extensions/mypy.html
 for an overview of how to use PEP-484 annotations with ORM mapped classes.
 
+mypy 1.9 or newer is required.  The Mypy plugin of SQLAlchemy 1.4 does not work
+with mypy 1.14 and newer.
+
 For SQLAlchemy 2.0, when released, **the sqlalchemy2-stubs project is not
 compatible**.  SQLAlchemy 2.0 will be / is fully pep-484 typed inline and
 will not be compatible with any stubs.  There unfortunately appears to be no
