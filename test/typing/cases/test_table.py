@@ -5,6 +5,7 @@ from typing import Dict
 from typing import List
 from typing import TYPE_CHECKING
 
+import pytest
 from sqlalchemy import CheckConstraint
 from sqlalchemy import Column
 from sqlalchemy import create_engine
@@ -16,6 +17,7 @@ from sqlalchemy import MetaData
 from sqlalchemy import String
 from sqlalchemy import Table
 from sqlalchemy import UniqueConstraint
+from sqlalchemy.exc import ArgumentError
 from sqlalchemy.schema import BLANK_SCHEMA
 from sqlalchemy.schema import SchemaItem
 from sqlalchemy.sql.elements import quoted_name
@@ -39,6 +41,26 @@ def test_items() -> None:
     assert len(table.c) == 3
     items: List[SchemaItem] = [Column("a", Integer), Column("b", Integer)]
     assert len(Table("a", metadata, *items).c) == 2
+
+
+def test_shared_items() -> None:
+    def table(name: str, with_id: bool) -> Table:
+        return Table(
+            name,
+            metadata,
+            Column("id", Integer) if with_id else None,
+            *shared,
+        )
+
+    metadata = MetaData()
+    # mypy uses List[object] for columns of different types
+    shared = [Column("a", Integer), Column("b", String(50))]
+    assert len(table("a", with_id=False).c) == 2
+    shared = [Column("a", Integer), Column("b", String(50))]
+    assert len(table("b", with_id=True).c) == 3
+    # that is why this is not an error for a type checker
+    with pytest.raises(ArgumentError):
+        Table("c", metadata, "id")
 
 
 def test_options() -> None:
@@ -102,8 +124,6 @@ if TYPE_CHECKING:
     Table("a")  # E
     Table(5, 6)  # E
     Table("a", Column("id", Integer))  # E
-    Table("a", MetaData(), "id")  # E
-    Table("a", MetaData(), Integer)  # E
     Table("a", MetaData(), extend_existing="yes")  # E
     Table("a", MetaData(), schema=1)  # E
     Table("a", MetaData(), prefixes=1)  # E
