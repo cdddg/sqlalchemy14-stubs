@@ -1,13 +1,17 @@
 from typing import Any
 from typing import ClassVar
 from typing import Collection
+from typing import Generic
 from typing import Iterable
 from typing import NoReturn
 from typing import Optional
+from typing import overload
 from typing import Set
 from typing import Type
-from typing import TypeVar
 from typing import Union
+
+from typing_extensions import Protocol
+from typing_extensions import TypeVar
 
 from . import dml
 from . import roles
@@ -38,11 +42,15 @@ from .elements import UnaryExpression
 from .schema import ForeignKey
 from .schema import Table
 from .. import util
+from .._typing import _MappedValue
 from ..engine import Connection
 from ..engine import Engine
 from ..util import langhelpers
 
 _T = TypeVar("_T")
+# The type of the first column.  Only this is known, because a Row has no type
+# for each of its columns.
+_First_co = TypeVar("_First_co", covariant=True, default=Any)
 _T_co = TypeVar("_T_co", covariant=True)
 
 _TE = TypeVar("_TE", bound=type_api.TypeEngine[Any])
@@ -513,6 +521,9 @@ class SelectState(util.MemoizedSlots, CompileState):
 
 class _SelectFromElements: ...
 
+class _HasSelectedValue(Protocol[_T_co]):
+    def _typing_selected_value(self) -> _T_co: ...
+
 class Select(
     HasPrefixes,
     HasSuffixes,
@@ -521,6 +532,7 @@ class Select(
     DeprecatedSelectGenerations,
     _SelectFromElements,
     GenerativeSelect,
+    Generic[_First_co],
 ):
     __visit_name__: str = ...
     bind: Optional[Union[Engine, Connection]] = ...
@@ -537,10 +549,42 @@ class Select(
         suffixes: Optional[Any] = ...,
         **kwargs: Any,
     ) -> _SEL: ...
+    # Mapped is first.  It has a base class that is Any, so mypy accepts it for
+    # the other overloads as well.
+    @overload
+    @classmethod
+    def _create(
+        cls, __entity: _MappedValue[_T], *entities: Any
+    ) -> Select[_T]: ...
+    @overload
+    @classmethod
+    def _create(cls, __entity: Type[_T], *entities: Any) -> Select[_T]: ...
+    @overload
+    @classmethod
+    def _create(
+        cls, __entity: _HasSelectedValue[_T], *entities: Any
+    ) -> Select[_T]: ...
+    @overload
     @classmethod
     def _create(cls, *args: Any, **kw: Any) -> Select: ...
+    @overload
     @classmethod
-    def _create_future_select(cls: Type[_SEL], *entities: Any) -> _SEL: ...
+    def _create_future_select(
+        cls, __entity: _MappedValue[_T], *entities: Any
+    ) -> Select[_T]: ...
+    @overload
+    @classmethod
+    def _create_future_select(
+        cls, __entity: Type[_T], *entities: Any
+    ) -> Select[_T]: ...
+    @overload
+    @classmethod
+    def _create_future_select(
+        cls, __entity: _HasSelectedValue[_T], *entities: Any
+    ) -> Select[_T]: ...
+    @overload
+    @classmethod
+    def _create_future_select(cls, *entities: Any) -> Select: ...
     def __init__(self) -> None: ...
     def filter(self: _SEL, *criteria: Any) -> _SEL: ...
     def filter_by(self: _SEL, **kwargs: Any) -> _SEL: ...
@@ -585,7 +629,7 @@ class Select(
     def add_columns(self: _SEL, *columns: Any) -> _SEL: ...
     def column(self: _SEL, column: Any) -> _SEL: ...
     def reduce_columns(self: _SEL, only_synonyms: bool = ...) -> _SEL: ...
-    def with_only_columns(self: _SEL, *columns: Any) -> _SEL: ...
+    def with_only_columns(self, *columns: Any) -> Select: ...
     @property
     def whereclause(self) -> BooleanClauseList[Any]: ...
     def where(self: _SEL, *whereclause: Any) -> _SEL: ...

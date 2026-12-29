@@ -37,6 +37,7 @@ from ..sql import ClauseElement
 from ..sql import Executable
 from ..sql.base import Options
 from ..sql.dml import UpdateBase
+from ..sql.selectable import Select
 
 _T = TypeVar("_T")
 _M = TypeVar("_M")
@@ -383,6 +384,17 @@ class _SessionTypingCommon(
     @overload
     def execute(
         self,
+        statement: Select[_M],
+        params: Optional[_ExecuteParams] = ...,
+        execution_options: Optional[_ExecuteOptions] = ...,
+        bind_arguments: Optional[_BindArguments] = ...,
+        _parent_execute_state: Optional[Any] = ...,
+        _add_event: Optional[Any] = ...,
+        **kw: Any,
+    ) -> Result[_M]: ...
+    @overload
+    def execute(
+        self,
         statement: Executable,
         params: Optional[_ExecuteParams] = ...,
         execution_options: Optional[_ExecuteOptions] = ...,
@@ -437,6 +449,16 @@ class _SessionTypingCommon(
         ] = ...,
     ) -> None: ...
     def rollback(self) -> None: ...
+    @overload
+    def scalar(
+        self,
+        statement: Select[_M],
+        params: Optional[_ExecuteParams] = ...,
+        execution_options: Optional[_ExecuteOptions] = ...,
+        bind_arguments: Optional[_BindArguments] = ...,
+        **kw: Any,
+    ) -> Optional[_M]: ...
+    @overload
     def scalar(
         self,
         statement: Executable,
@@ -445,6 +467,16 @@ class _SessionTypingCommon(
         bind_arguments: Optional[_BindArguments] = ...,
         **kw: Any,
     ) -> Any: ...
+    @overload
+    def scalars(
+        self,
+        statement: Select[_M],
+        params: Optional[_ExecuteParams] = ...,
+        execution_options: Optional[_ExecuteOptions] = ...,
+        bind_arguments: Optional[_BindArguments] = ...,
+        **kw: Any,
+    ) -> ScalarResult[_M]: ...
+    @overload
     def scalars(
         self,
         statement: Executable,

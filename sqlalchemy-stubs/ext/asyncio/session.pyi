@@ -42,6 +42,7 @@ from ...orm.session import (
 )
 from ...sql import Executable
 from ...sql.dml import UpdateBase
+from ...sql.selectable import Select
 
 _T = TypeVar("_T")
 _M = TypeVar("_M")
@@ -187,6 +188,15 @@ class _AsyncSessionTypingCommon(
     @overload
     async def execute(
         self,
+        statement: Select[_M],
+        params: Optional[_ExecuteParams] = ...,
+        execution_options: Optional[_ExecuteOptions] = ...,
+        bind_arguments: Optional[Mapping[str, Any]] = ...,
+        **kw: Any,
+    ) -> Result[_M]: ...
+    @overload
+    async def execute(
+        self,
         statement: Executable,
         params: Optional[_ExecuteParams] = ...,
         execution_options: Optional[_ExecuteOptions] = ...,
@@ -217,6 +227,16 @@ class _AsyncSessionTypingCommon(
         with_for_update: Optional[Any] = ...,
     ) -> None: ...
     async def rollback(self) -> None: ...
+    @overload
+    async def scalar(
+        self,
+        statement: Select[_M],
+        params: Optional[_ExecuteParams] = ...,
+        execution_options: Optional[_ExecuteOptions] = ...,
+        bind_arguments: Optional[Mapping[str, Any]] = ...,
+        **kw: Any,
+    ) -> Optional[_M]: ...
+    @overload
     async def scalar(
         self,
         statement: Executable,
@@ -225,12 +245,28 @@ class _AsyncSessionTypingCommon(
         bind_arguments: Optional[Mapping[str, Any]] = ...,
         **kw: Any,
     ) -> Any: ...
+    @overload
+    async def scalars(
+        self,
+        statement: Select[_M],
+        params: Optional[_ExecuteParams] = ...,
+        execution_options: Optional[_ExecuteOptions] = ...,
+    ) -> ScalarResult[_M]: ...
+    @overload
     async def scalars(
         self,
         statement: Executable,
         params: Optional[_ExecuteParams] = ...,
         execution_options: Optional[_ExecuteOptions] = ...,
     ) -> ScalarResult: ...
+    @overload
+    async def stream_scalars(
+        self,
+        statement: Select[_M],
+        params: Optional[_ExecuteParams] = ...,
+        execution_options: Optional[_ExecuteOptions] = ...,
+    ) -> AsyncScalarResult[_M]: ...
+    @overload
     async def stream_scalars(
         self,
         statement: Executable,
@@ -263,6 +299,16 @@ class AsyncSession(
         *arg: _P.args,
         **kw: _P.kwargs,
     ) -> _M: ...
+    @overload
+    async def stream(
+        self,
+        statement: Select[_M],
+        params: Optional[_ExecuteParams] = ...,
+        execution_options: Optional[_ExecuteOptions] = ...,
+        bind_arguments: Optional[Mapping[str, Any]] = ...,
+        **kw: Any,
+    ) -> AsyncResult[_M]: ...
+    @overload
     async def stream(
         self,
         statement: Any,
