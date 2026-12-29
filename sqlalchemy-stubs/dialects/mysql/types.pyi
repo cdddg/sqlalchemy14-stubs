@@ -147,33 +147,99 @@ class DECIMAL(_DecimalType, sqltypes.DECIMAL):
 class _DECIMALValue(DECIMAL, Generic[_NV]):
     def _typing_value(self) -> _NV: ...  # type: ignore[override]
 
+# DOUBLE and REAL return Decimal objects, but FLOAT does not
 class DOUBLE(_FloatType):
-    def __init__(
-        self,
+    def _typing_value(self) -> Decimal: ...  # type: ignore[override]
+    @overload
+    def __new__(
+        cls: Type[_NU],
+        precision: Optional[Any] = ...,
+        scale: Optional[Any] = ...,
+        asdecimal: Literal[True] = ...,
+        **kw: Any,
+    ) -> _NU: ...
+    @overload
+    def __new__(
+        cls,
+        precision: Optional[Any] = ...,
+        scale: Optional[Any] = ...,
+        *,
+        asdecimal: Literal[False],
+        **kw: Any,
+    ) -> _DOUBLEValue[float]: ...
+    @overload
+    def __new__(
+        cls,
         precision: Optional[Any] = ...,
         scale: Optional[Any] = ...,
         asdecimal: bool = ...,
         **kw: Any,
-    ) -> None: ...
+    ) -> _DOUBLEValue[Any]: ...
+
+class _DOUBLEValue(DOUBLE, Generic[_NV]):
+    def _typing_value(self) -> _NV: ...  # type: ignore[override]
 
 class REAL(_FloatType, sqltypes.REAL):
-    def __init__(
-        self,
+    def _typing_value(self) -> Decimal: ...  # type: ignore[override]
+    @overload
+    def __new__(
+        cls: Type[_NU],
+        precision: Optional[Any] = ...,
+        scale: Optional[Any] = ...,
+        asdecimal: Literal[True] = ...,
+        **kw: Any,
+    ) -> _NU: ...
+    @overload
+    def __new__(
+        cls,
+        precision: Optional[Any] = ...,
+        scale: Optional[Any] = ...,
+        *,
+        asdecimal: Literal[False],
+        **kw: Any,
+    ) -> _REALValue[float]: ...
+    @overload
+    def __new__(
+        cls,
         precision: Optional[Any] = ...,
         scale: Optional[Any] = ...,
         asdecimal: bool = ...,
         **kw: Any,
-    ) -> None: ...
+    ) -> _REALValue[Any]: ...
+
+class _REALValue(REAL, Generic[_NV]):
+    def _typing_value(self) -> _NV: ...  # type: ignore[override]
 
 class FLOAT(_FloatType, sqltypes.FLOAT):
-    def __init__(
-        self,
+    @overload
+    def __new__(
+        cls: Type[_NU],
+        precision: Optional[Any] = ...,
+        scale: Optional[Any] = ...,
+        asdecimal: Literal[False] = ...,
+        **kw: Any,
+    ) -> _NU: ...
+    @overload
+    def __new__(
+        cls,
+        precision: Optional[Any] = ...,
+        scale: Optional[Any] = ...,
+        *,
+        asdecimal: Literal[True],
+        **kw: Any,
+    ) -> _FLOATValue[Decimal]: ...
+    @overload
+    def __new__(
+        cls,
         precision: Optional[Any] = ...,
         scale: Optional[Any] = ...,
         asdecimal: bool = ...,
         **kw: Any,
-    ) -> None: ...
+    ) -> _FLOATValue[Any]: ...
     def bind_processor(self, dialect: Any) -> None: ...
+
+class _FLOATValue(FLOAT, Generic[_NV]):
+    def _typing_value(self) -> _NV: ...  # type: ignore[override]
 
 class INTEGER(_IntegerType, sqltypes.INTEGER):
     def __init__(

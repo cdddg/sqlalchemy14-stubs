@@ -1,6 +1,7 @@
 """The Python type of a Numeric depends on asdecimal."""
 
 from decimal import Decimal
+from typing import Any
 from typing import Optional
 from typing import TYPE_CHECKING
 from typing import Union
@@ -64,6 +65,17 @@ def test_annotation() -> None:
     assert isinstance(third.type, DECIMAL)
 
 
+class Price(Numeric):
+    def __init__(self, currency: str = "EUR", **kw: Any) -> None:
+        super().__init__(**kw)
+        self.currency = currency
+
+
+def test_subclass_with_arguments() -> None:
+    assert Price(currency="USD", precision=10).currency == "USD"
+    assert Price("USD").currency == "USD"
+
+
 if TYPE_CHECKING:
 
     class Money(Numeric):
@@ -75,6 +87,7 @@ if TYPE_CHECKING:
         exact = Column(Numeric(10, 2, asdecimal=True), nullable=False)
         by_class = Column(DECIMAL, nullable=False)
         subclass = Column(Money(10, 2), nullable=False)
+        price = Column(Price(currency="USD"), nullable=False)
         mysql_exact = Column(mysql.DECIMAL(10, 2), nullable=False)
         keyword = Column(Numeric(10, 2, asdecimal=False), nullable=False)
         positional = Column(Numeric(10, 2, None, False), nullable=False)
@@ -86,6 +99,7 @@ if TYPE_CHECKING:
     assert_type(Values().exact, Decimal)
     assert_type(Values().by_class, Decimal)
     assert_type(Values().subclass, Decimal)
+    assert_type(Values().price, Decimal)
     assert_type(Values().mysql_exact, Decimal)
     assert_type(Values().keyword, float)
     assert_type(Values().positional, float)
@@ -93,6 +107,7 @@ if TYPE_CHECKING:
     assert_type(Values().numeric, float)
     assert_type(Values().mysql_float, float)
     assert_type(Values().unknown, Union[float, Decimal])
-    Numeric(asdecimal="no")  # E
-    Numeric(no_such=1)  # E
+    # mypy only looks at __new__(), which accepts the arguments of a subclass
+    Numeric(asdecimal="no")  # E[pyright,pyrefly]
+    Numeric(no_such=1)  # E[pyright,pyrefly]
     wrong: float = Values().exact  # E

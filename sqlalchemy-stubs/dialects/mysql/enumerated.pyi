@@ -1,5 +1,6 @@
 from typing import Any
 from typing import overload
+from typing import Set
 from typing import Type
 
 from typing_extensions import TypeVar
@@ -24,6 +25,7 @@ class ENUM(type_api.NativeForEmulated, sqltypes.Enum[_EV], _StringType):
     def adapt_emulated_to_native(cls, impl: Any, **kw: Any): ...
 
 class SET(_StringType):
+    def _typing_value(self) -> Set[str]: ...  # type: ignore[override]
     retrieve_as_bitwise: Any = ...
     values: Any = ...
     def __init__(self, *values: Any, **kw: Any) -> None: ...
