@@ -7,6 +7,7 @@ from typing import Type
 from typing import TypeVar
 from typing import Union
 
+from typing_extensions import Never
 from typing_extensions import Protocol
 
 from . import functions as _functions
@@ -28,12 +29,12 @@ from .elements import NamedColumn
 from .elements import Over
 from .elements import TableValuedColumn
 from .elements import WithinGroup
+from .schema import Column
 from .schema import Sequence
 from .selectable import FromClause
 from .selectable import Select
 from .selectable import TableValuedAlias
 from .visitors import TraversibleType
-
 from .._typing import _HasPythonValue
 
 _T = TypeVar("_T")
@@ -265,10 +266,30 @@ class coalesce(ReturnTypeFromArgs[_TE]):
         type_: None = ...,
         **kwargs: Any,
     ) -> None: ...
+    # a column with nullable=False is never NULL, another one can be NULL
     @overload
     def __init__(
         self,
         __arg: ColumnElement[_TE],
+        __other: Column[Any, Never],
+        *args: Any,
+        type_: None = ...,
+        **kwargs: Any,
+    ) -> None: ...
+    @overload
+    def __init__(
+        self: coalesce[Any],
+        __arg: Any,
+        __other: Optional[ClauseElement],
+        *args: Any,
+        type_: None = ...,
+        **kwargs: Any,
+    ) -> None: ...
+    @overload
+    def __init__(
+        self,
+        __arg: ColumnElement[_TE],
+        __default: Any,
         *args: Any,
         type_: None = ...,
         **kwargs: Any,
