@@ -28,6 +28,7 @@ _T = TypeVar("_T")
 _T1 = TypeVar("_T1")
 _T_co = TypeVar("_T_co", covariant=True)
 _V_co = TypeVar("_V_co", covariant=True)
+_DP = TypeVar("_DP", bound=_HasInstanceValue[Any])
 
 # In a declared_attr "cls" is an instance for a type checker, the function is not
 # a classmethod there.
@@ -45,24 +46,36 @@ class _HasDeclaredType(Protocol[_T_co]):
 class declared_attr(interfaces.TypingMappedAttribute, Generic[_T_co]):
     __doc__: Any = ...
     fget: Callable[[Any], _T_co]
-    def __init__(
-        self, fget: Callable[[Any], _T_co], cascading: bool = ...
-    ) -> None: ...
+    # a Column or a property, the value is what these return for an instance
+    @overload
+    def __new__(
+        cls, fget: Callable[[Any], _DP], cascading: bool = ...
+    ) -> _declared_property[_DP]: ...
+    # anything else, like __tablename__
+    @overload
+    def __new__(
+        cls, fget: Callable[[Any], _T1], cascading: bool = ...
+    ) -> declared_attr[_T1]: ...
     def _typing_declared(self) -> _T_co: ...
+    def __get__(self, instance: Any, owner: Any) -> _T_co: ...
+    @overload
+    @staticmethod
+    def cascading(fn: Callable[[Any], _DP]) -> _declared_property[_DP]: ...
+    @overload
+    @staticmethod
+    def cascading(fn: Callable[[Any], _T1]) -> declared_attr[_T1]: ...
+
+# Only for the stubs.  This can not be an overload of declared_attr.__get__(),
+# because mypy does not check the type of self there.
+class _declared_property(declared_attr[_T_co]):
     @overload
     def __get__(self, instance: None, owner: Any) -> _T_co: ...
-    # a Column or a property, the value is what these return for an instance
     @overload
     def __get__(
         self: _HasDeclaredType[_HasInstanceValue[_V_co]],
         instance: object,
         owner: Any,
     ) -> _V_co: ...
-    # anything else, like __tablename__
-    @overload
-    def __get__(self, instance: object, owner: Any) -> _T_co: ...
-    @staticmethod
-    def cascading(fn: Callable[[Any], _T1]) -> declared_attr[_T1]: ...
 
 class _stateful_declared_attr(declared_attr):
     kw: Any = ...

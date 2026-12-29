@@ -103,6 +103,11 @@ def test_types_of_an_instance() -> None:
         assert_type(item.owner_id, Optional[int])
         assert_type(item.label, str)  # E[mypy-plugin]
         assert_type(item.owner, User)
+        assert_type(item.__tablename__, str)  # E[mypy-plugin]
+        assert item.__tablename__ == "item"
+        arguments = item.__mapper_args__
+        assert_type(arguments, Dict[str, Any])  # E[mypy-plugin]
+        assert arguments == {"eager_defaults": True}
 
     check(Item())
 
