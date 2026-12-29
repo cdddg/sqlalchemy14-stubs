@@ -16,6 +16,6 @@ class async_scoped_session(
     def __init__(
         self,
         session_factory: Callable[..., AsyncSession],
-        scopefunc: Callable[..., Any] = ...,
+        scopefunc: Callable[..., Any],
     ) -> None: ...
     async def remove(self) -> None: ...
