@@ -10,12 +10,13 @@ env:
 
 jobs:
   run-test:
-    name: ${{ matrix.python-version }}-${{ matrix.sqlalchemy }}
+    name: ${{ matrix.tox-env }}-${{ matrix.sqlalchemy }}
     runs-on: "ubuntu-latest"
     strategy:
       matrix:
-        python-version:
-          - "3.10"
+        tox-env:
+          - py38-oldest
+          - py310
         sqlalchemy:
           - sqla_release
           - sqla_rel_1_4
@@ -27,16 +28,16 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v3
 
+      # runs tox, which installs the version of Python for the tests with uv
       - name: Set up python
         uses: actions/setup-python@v4
         with:
-          python-version: ${{ matrix.python-version }}
-          architecture: ${{ matrix.architecture }}
+          python-version: "3.12"
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install --upgrade tox setuptools
+          pip install --upgrade tox tox-uv setuptools
           pip list
 
       - name: Set env
@@ -45,11 +46,19 @@ jobs:
 
       - name: Run tests
         run: |
-          tox
+          tox -e ${{ matrix.tox-env }}
 
   run-typing-test:
-    name: typing
+    name: ${{ matrix.tox-env }}
     runs-on: "ubuntu-latest"
+    strategy:
+      matrix:
+        tox-env:
+          - typing-oldest
+          - typing-pinned
+          - typing-latest
+
+      fail-fast: false
 
     steps:
       - name: Checkout repo
@@ -58,14 +67,14 @@ jobs:
       - name: Set up python
         uses: actions/setup-python@v4
         with:
-          python-version: "3.10"
+          python-version: "3.12"
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install --upgrade tox setuptools
+          pip install --upgrade tox tox-uv setuptools
           pip list
 
       - name: Run tests
         run: |
-          tox -e typing
+          tox -e ${{ matrix.tox-env }}

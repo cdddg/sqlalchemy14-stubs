@@ -34,8 +34,15 @@ Running
 
 ::
 
-    tox -e typing
-    tox -e typing -- -k dispose
+    tox -e typing-pinned
+    tox -e typing-pinned -- -k dispose
+
+There are three environments, CI runs all of them:
+
+* ``typing-oldest`` uses the oldest supported versions of Python and mypy.
+* ``typing-pinned`` uses exact versions of every type checker.
+* ``typing-latest`` uses the newest versions.  A failure can be caused by a new
+  release instead of the change.
 
 Checks of the stubs
 -------------------
