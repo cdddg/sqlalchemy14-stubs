@@ -204,41 +204,58 @@ class Numeric(_NumericCommon[_NumericType]):
         decimal_return_scale: Optional[Any] = ...,
         asdecimal: bool = ...,
     ) -> _NumericValue[Union[float, Decimal]]: ...
+    # a subclass can have other arguments, __new__() gets them as well
+    @overload
+    def __new__(cls: Type[_NU], *args: Any, **kw: Any) -> _NU: ...
 
 class _NumericValue(Numeric, Generic[_NV]):
     def _typing_value(self) -> _NV: ...  # type: ignore[override]
 
-class Float(_NumericCommon[float]):
-    scale: Any = ...
-    precision: Any = ...
-    asdecimal: Any = ...
-    decimal_return_scale: Any = ...
-    # asdecimal=True returns Decimal objects.  mypy ignores this overload,
-    # because Numeric is not a subclass of Float
-    @overload
-    def __new__(  # type: ignore[misc]
-        cls,
-        precision: Optional[Any] = ...,
-        *,
-        asdecimal: Literal[True],
-        decimal_return_scale: Optional[Any] = ...,
-    ) -> Numeric: ...
-    @overload
-    def __new__(
-        cls: Type[_F],
-        precision: Optional[Any] = ...,
-        asdecimal: bool = ...,
-        decimal_return_scale: Optional[Any] = ...,
-    ) -> _F: ...
+# Only for the stubs.  It is the first base class of Float, because the mypy
+# plugin takes the type of a value from there.  __init__() is not in Float, because
+# mypy does not use __new__() when both are in the same class.
+class _FloatCommon(_LookupExpressionAdapter[float], TypeEngine[float]):  # type: ignore[misc]
     def __init__(
         self,
         precision: Optional[Any] = ...,
         asdecimal: bool = ...,
         decimal_return_scale: Optional[Any] = ...,
     ) -> None: ...
-    def result_processor(
-        self, dialect: Dialect, coltype: Any
-    ) -> Optional[_ResultProcessor[float]]: ...
+
+class Float(_FloatCommon, Numeric):  # type: ignore[misc]
+    scale: Any = ...
+    precision: Any = ...
+    asdecimal: Any = ...
+    decimal_return_scale: Any = ...
+    def _typing_value(self) -> float: ...  # type: ignore[override]
+    @overload
+    def __new__(
+        cls: Type[_F],
+        precision: Optional[Any] = ...,
+        asdecimal: Literal[False] = ...,
+        decimal_return_scale: Optional[Any] = ...,
+    ) -> _F: ...
+    @overload
+    def __new__(
+        cls,
+        precision: Optional[Any] = ...,
+        *,
+        asdecimal: Literal[True],
+        decimal_return_scale: Optional[Any] = ...,
+    ) -> _FloatValue[Decimal]: ...
+    @overload
+    def __new__(
+        cls,
+        precision: Optional[Any] = ...,
+        asdecimal: bool = ...,
+        decimal_return_scale: Optional[Any] = ...,
+    ) -> _FloatValue[Any]: ...
+    # see Numeric
+    @overload
+    def __new__(cls: Type[_F], *args: Any, **kw: Any) -> _F: ...
+
+class _FloatValue(Float, Generic[_NV]):
+    def _typing_value(self) -> _NV: ...  # type: ignore[override]
 
 class DateTime(_LookupExpressionAdapter[datetime], TypeEngine[datetime]):  # type: ignore[misc]
     timezone: Any = ...
@@ -528,6 +545,9 @@ class NUMERIC(Numeric):
         decimal_return_scale: Optional[Any] = ...,
         asdecimal: bool = ...,
     ) -> _NUMERICValue[Union[float, Decimal]]: ...
+    # see Numeric
+    @overload
+    def __new__(cls: Type[_NU], *args: Any, **kw: Any) -> _NU: ...
 
 class _NUMERICValue(NUMERIC, Generic[_NV]):
     def _typing_value(self) -> _NV: ...  # type: ignore[override]
@@ -566,6 +586,9 @@ class DECIMAL(Numeric):
         decimal_return_scale: Optional[Any] = ...,
         asdecimal: bool = ...,
     ) -> _DECIMALValue[Union[float, Decimal]]: ...
+    # see Numeric
+    @overload
+    def __new__(cls: Type[_NU], *args: Any, **kw: Any) -> _NU: ...
 
 class _DECIMALValue(DECIMAL, Generic[_NV]):
     def _typing_value(self) -> _NV: ...  # type: ignore[override]

@@ -1,5 +1,7 @@
 from typing import Any
 from typing import Optional
+from typing import Type
+from typing import TypeVar
 
 from ... import Computed as Computed
 from ... import exc as exc
@@ -36,7 +38,12 @@ class VARCHAR2(VARCHAR): ...
 
 NVARCHAR2 = NVARCHAR
 
+_NUM = TypeVar("_NUM", bound=NUMBER)
+
 class NUMBER(sqltypes.Numeric, sqltypes.Integer):
+    # int, float or Decimal, it depends on the scale
+    def _typing_value(self) -> Any: ...
+    def __new__(cls: Type[_NUM], *args: Any, **kw: Any) -> _NUM: ...
     def __init__(
         self,
         precision: Optional[Any] = ...,
