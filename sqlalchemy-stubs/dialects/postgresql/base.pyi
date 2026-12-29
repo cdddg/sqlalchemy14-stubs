@@ -36,7 +36,7 @@ from ...types import TEXT as TEXT
 from ...types import VARCHAR as VARCHAR
 
 _EV = TypeVar("_EV", default=Any)
-_U = TypeVar("_U", default=str)
+_U = TypeVar("_U", default=Any)
 
 IDX_USING: Any
 AUTOCOMMIT_REGEXP: Any
@@ -104,6 +104,13 @@ class UUID(type_api.TypeEngine[Any], Generic[_U]):
     as_uuid: bool = ...
     # The base class is not TypeEngine[_U], the mypy plugin takes the type from
     # there and does not know the arguments.
+    # mypy does not check the type of self and uses the first overload.  The
+    # second one is for Column(UUID), pyright does not know the argument there.
+    @overload
+    def _typing_value(self: None) -> _U: ...
+    @overload
+    def _typing_value(self: UUID[None]) -> Any: ...
+    @overload
     def _typing_value(self) -> _U: ...
     @overload
     def __init__(self: UUID[str], as_uuid: Literal[False] = ...) -> None: ...

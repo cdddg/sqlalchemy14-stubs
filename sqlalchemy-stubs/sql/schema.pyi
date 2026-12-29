@@ -19,6 +19,7 @@ from typing_extensions import Never
 from typing_extensions import Protocol
 from typing_extensions import TypeVar
 
+from .._typing import _HasPythonValue
 from .._typing import _UnknownBase
 from . import functions
 from . import roles
@@ -167,9 +168,6 @@ class Table(DialectKWArgs, SchemaItem, TableClause):
     def _autoincrement_column(self) -> Optional[Column[Any]]: ...
     @_autoincrement_column.setter
     def _autoincrement_column(self, value: Optional[Column[Any]]) -> None: ...
-
-class _HasPythonValue(Protocol[_T_co]):
-    def _typing_value(self) -> _T_co: ...
 
 _V1 = TypeVar("_V1")
 _N1 = TypeVar("_N1")
