@@ -64,6 +64,10 @@ class InspectionAttrInfo(InspectionAttr):
     @util.memoized_property
     def info(self): ...
 
-class _MappedAttribute: ...
+class _MappedAttribute:
+    # The attribute of a declarative class, it is replaced when the class is
+    # mapped.  The value of a write is not checked.  __get__() is not here, see
+    # the comment for Column.
+    def __set__(self, instance: Any, value: object) -> None: ...
 
 TypingMappedAttribute = _MappedAttribute
