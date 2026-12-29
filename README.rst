@@ -12,7 +12,7 @@ and is for applications which still use SQLAlchemy 1.4.  It is not a project of
 the SQLAlchemy authors, please report problems with these stubs `here
 <https://github.com/cdddg/sqlalchemy14-stubs/issues>`_.
 
-This project should be considered **alpha level**.
+This project should be considered **beta level**.
 
 Installation
 ------------
