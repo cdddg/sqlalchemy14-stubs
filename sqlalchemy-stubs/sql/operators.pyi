@@ -1,3 +1,4 @@
+from decimal import Decimal
 from operator import add as add
 from operator import and_ as and_
 from operator import contains as contains
@@ -37,6 +38,15 @@ _T = TypeVar("_T")
 _TE = TypeVar("_TE", bound=TypeEngine[Any])
 _OTE = TypeVar("_OTE", bound=TypeEngine[Any])
 _CE = TypeVar("_CE", bound=ClauseElement)
+
+_IntegerElement = Union[
+    ColumnElement[sqltypes.Integer],
+    ColumnElement[sqltypes.BigInteger],
+    ColumnElement[sqltypes.SmallInteger],
+]
+_StringElement = Union[
+    ColumnElement[sqltypes.String], ColumnElement[sqltypes.Text]
+]
 
 div = truediv
 
@@ -183,24 +193,212 @@ class ColumnOperators(Operators[ColumnElement[_TE]], Generic[_TE]):
     def nulls_last(self) -> ColumnElement[sqltypes.NullType]: ...
     def nullslast(self) -> ColumnElement[sqltypes.NullType]: ...
     def collate(self, collation: str) -> ColumnElement[_TE]: ...
-    def __radd__(self, other: Any) -> ColumnElement[_TE]: ...
-    def __rsub__(self, other: Any) -> ColumnElement[_TE]: ...
-    def __rmul__(self, other: Any) -> ColumnElement[_TE]: ...
-    def __rdiv__(self, other: Any) -> ColumnElement[_TE]: ...
-    def __rmod__(self, other: Any) -> ColumnElement[_TE]: ...
+    # The type of the result depends on both sides, Integer * Numeric is a
+    # Numeric.  An integer on the right does not change the type, and a number
+    # does not change a Numeric.  Integer / Integer depends on the database.
+    #
+    # NullType is for ColumnElement[Any], the type of one side is not known.
+    @overload
+    def __radd__(self, other: Union[int, str]) -> ColumnElement[_TE]: ...
+    @overload
+    def __radd__(
+        self: _NumericOperators, other: Union[float, Decimal]
+    ) -> ColumnElement[_TE]: ...
+    @overload
+    def __radd__(self, other: Any) -> ColumnElement[Any]: ...
+    @overload
+    def __rsub__(self, other: int) -> ColumnElement[_TE]: ...
+    @overload
+    def __rsub__(
+        self: _NumericOperators, other: Union[float, Decimal]
+    ) -> ColumnElement[_TE]: ...
+    @overload
+    def __rsub__(self, other: Any) -> ColumnElement[Any]: ...
+    @overload
+    def __rmul__(self, other: int) -> ColumnElement[_TE]: ...
+    @overload
+    def __rmul__(
+        self: _NumericOperators, other: Union[float, Decimal]
+    ) -> ColumnElement[_TE]: ...
+    @overload
+    def __rmul__(self, other: Any) -> ColumnElement[Any]: ...
+    @overload
+    def __rdiv__(
+        self: _NumericOperators, other: Union[float, Decimal]
+    ) -> ColumnElement[_TE]: ...
+    @overload
+    def __rdiv__(self, other: Any) -> ColumnElement[Any]: ...
+    def __rmod__(self, other: Any) -> ColumnElement[Any]: ...
     def between(
         self, cleft: Any, cright: Any, symmetric: bool = ...
     ) -> ColumnElement[sqltypes.Boolean]: ...
     def distinct(self) -> ColumnElement[_TE]: ...
     def any_(self) -> ColumnElement[sqltypes.NullType]: ...
     def all_(self) -> ColumnElement[sqltypes.NullType]: ...
-    def __add__(self, other: Any) -> ColumnElement[_TE]: ...
-    def __sub__(self, other: Any) -> ColumnElement[_TE]: ...
-    def __mul__(self, other: Any) -> ColumnElement[_TE]: ...
-    def __div__(self, other: Any) -> ColumnElement[_TE]: ...
-    def __mod__(self, other: Any) -> ColumnElement[_TE]: ...
-    def __truediv__(self, other: Any) -> ColumnElement[_TE]: ...
-    def __rtruediv__(self, other: Any) -> ColumnElement[_TE]: ...
+    @overload
+    def __add__(
+        self, other: ColumnElement[sqltypes.NullType]
+    ) -> ColumnElement[Any]: ...
+    @overload
+    def __add__(
+        self, other: Union[int, str, _IntegerElement, _StringElement]
+    ) -> ColumnElement[_TE]: ...
+    @overload
+    def __add__(
+        self: _NumericOperators, other: Union[float, Decimal]
+    ) -> ColumnElement[_TE]: ...
+    @overload
+    def __add__(
+        self: ColumnOperators[sqltypes.NullType], other: Any
+    ) -> ColumnElement[Any]: ...
+    @overload
+    def __add__(
+        self: Union[_IntegerOperators, _NumericOperators],
+        other: ColumnElement[sqltypes.Float],
+    ) -> ColumnElement[sqltypes.Float]: ...
+    @overload
+    def __add__(
+        self: Union[_IntegerOperators, ColumnOperators[sqltypes.Numeric]],
+        other: ColumnElement[sqltypes.Numeric],
+    ) -> ColumnElement[sqltypes.Numeric]: ...
+    @overload
+    def __add__(self, other: Any) -> ColumnElement[Any]: ...
+    @overload
+    def __sub__(
+        self, other: ColumnElement[sqltypes.NullType]
+    ) -> ColumnElement[Any]: ...
+    @overload
+    def __sub__(
+        self, other: Union[int, _IntegerElement]
+    ) -> ColumnElement[_TE]: ...
+    @overload
+    def __sub__(
+        self: _NumericOperators, other: Union[float, Decimal]
+    ) -> ColumnElement[_TE]: ...
+    @overload
+    def __sub__(
+        self: ColumnOperators[sqltypes.NullType], other: Any
+    ) -> ColumnElement[Any]: ...
+    @overload
+    def __sub__(
+        self: Union[_IntegerOperators, _NumericOperators],
+        other: ColumnElement[sqltypes.Float],
+    ) -> ColumnElement[sqltypes.Float]: ...
+    @overload
+    def __sub__(
+        self: Union[_IntegerOperators, ColumnOperators[sqltypes.Numeric]],
+        other: ColumnElement[sqltypes.Numeric],
+    ) -> ColumnElement[sqltypes.Numeric]: ...
+    @overload
+    def __sub__(self, other: Any) -> ColumnElement[Any]: ...
+    @overload
+    def __mul__(
+        self, other: ColumnElement[sqltypes.NullType]
+    ) -> ColumnElement[Any]: ...
+    @overload
+    def __mul__(
+        self, other: Union[int, _IntegerElement]
+    ) -> ColumnElement[_TE]: ...
+    @overload
+    def __mul__(
+        self: _NumericOperators, other: Union[float, Decimal]
+    ) -> ColumnElement[_TE]: ...
+    @overload
+    def __mul__(
+        self: ColumnOperators[sqltypes.NullType], other: Any
+    ) -> ColumnElement[Any]: ...
+    @overload
+    def __mul__(
+        self: Union[_IntegerOperators, _NumericOperators],
+        other: ColumnElement[sqltypes.Float],
+    ) -> ColumnElement[sqltypes.Float]: ...
+    @overload
+    def __mul__(
+        self: Union[_IntegerOperators, ColumnOperators[sqltypes.Numeric]],
+        other: ColumnElement[sqltypes.Numeric],
+    ) -> ColumnElement[sqltypes.Numeric]: ...
+    @overload
+    def __mul__(self, other: Any) -> ColumnElement[Any]: ...
+    @overload
+    def __div__(
+        self, other: ColumnElement[sqltypes.NullType]
+    ) -> ColumnElement[Any]: ...
+    @overload
+    def __div__(
+        self: _NumericOperators, other: Union[float, Decimal, _IntegerElement]
+    ) -> ColumnElement[_TE]: ...
+    @overload
+    def __div__(
+        self: ColumnOperators[sqltypes.NullType], other: Any
+    ) -> ColumnElement[Any]: ...
+    @overload
+    def __div__(
+        self: Union[_IntegerOperators, _NumericOperators],
+        other: ColumnElement[sqltypes.Float],
+    ) -> ColumnElement[sqltypes.Float]: ...
+    @overload
+    def __div__(
+        self: Union[_IntegerOperators, ColumnOperators[sqltypes.Numeric]],
+        other: ColumnElement[sqltypes.Numeric],
+    ) -> ColumnElement[sqltypes.Numeric]: ...
+    @overload
+    def __div__(self, other: Any) -> ColumnElement[Any]: ...
+    @overload
+    def __mod__(
+        self, other: ColumnElement[sqltypes.NullType]
+    ) -> ColumnElement[Any]: ...
+    @overload
+    def __mod__(
+        self, other: Union[int, _IntegerElement]
+    ) -> ColumnElement[_TE]: ...
+    @overload
+    def __mod__(
+        self: _NumericOperators, other: Union[float, Decimal]
+    ) -> ColumnElement[_TE]: ...
+    @overload
+    def __mod__(self, other: Any) -> ColumnElement[Any]: ...
+    @overload
+    def __truediv__(
+        self, other: ColumnElement[sqltypes.NullType]
+    ) -> ColumnElement[Any]: ...
+    @overload
+    def __truediv__(
+        self: _NumericOperators, other: Union[float, Decimal, _IntegerElement]
+    ) -> ColumnElement[_TE]: ...
+    @overload
+    def __truediv__(
+        self: ColumnOperators[sqltypes.NullType], other: Any
+    ) -> ColumnElement[Any]: ...
+    @overload
+    def __truediv__(
+        self: Union[_IntegerOperators, _NumericOperators],
+        other: ColumnElement[sqltypes.Float],
+    ) -> ColumnElement[sqltypes.Float]: ...
+    @overload
+    def __truediv__(
+        self: Union[_IntegerOperators, ColumnOperators[sqltypes.Numeric]],
+        other: ColumnElement[sqltypes.Numeric],
+    ) -> ColumnElement[sqltypes.Numeric]: ...
+    @overload
+    def __truediv__(self, other: Any) -> ColumnElement[Any]: ...
+    @overload
+    def __rtruediv__(
+        self: _NumericOperators, other: Union[float, Decimal]
+    ) -> ColumnElement[_TE]: ...
+    @overload
+    def __rtruediv__(self, other: Any) -> ColumnElement[Any]: ...
+
+_IntegerOperators = Union[
+    ColumnOperators[sqltypes.Integer],
+    ColumnOperators[sqltypes.BigInteger],
+    ColumnOperators[sqltypes.SmallInteger],
+]
+_NumericOperators = Union[
+    ColumnOperators[sqltypes.Numeric],
+    ColumnOperators[sqltypes._NumericValue[Any]],
+    ColumnOperators[sqltypes.Float],
+    ColumnOperators[sqltypes._FloatValue[Any]],
+]
 
 def commutative_op(fn: _F) -> _F: ...
 def comparison_op(fn: _F) -> _F: ...
