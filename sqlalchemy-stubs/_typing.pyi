@@ -39,3 +39,14 @@ class _MappedValue(Generic[_T_co]): ...
 # result of declarative_base().  Pyrefly also accepts such an instance as None.
 class _UnknownBase(Protocol):
     _typing_unknown_base: Any
+
+# Only for the stubs, a SQL type.  _typing_value() is the type of a value, which
+# is not always the type argument of TypeEngine.
+class _HasPythonValue(Protocol[_T_co]):
+    def _typing_value(self) -> _T_co: ...
+
+# The same for an argument that can also be a class, ARRAY(Text).  When pyright
+# compares the class Text with _HasPythonValue, it can not read the value of
+# Column(Text) any more, so these must be two protocols.
+class _HasItemValue(Protocol[_T_co]):
+    def _typing_value(self) -> _T_co: ...

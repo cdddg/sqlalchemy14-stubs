@@ -29,6 +29,7 @@ from .type_api import Emulated
 from .type_api import TypeDecorator
 from .type_api import TypeEngine
 from .. import util
+from .._typing import _HasItemValue
 from ..engine import Connection
 from ..engine import Dialect
 from ..engine import Engine
@@ -474,11 +475,57 @@ class ARRAY(
     as_tuple: bool = ...
     dimensions: Optional[int] = ...
     zero_indexes: bool = ...
+    # The value is a list of the items, or something else (a tuple, or a list of
+    # lists).  The overloads for a class are first, because pyright does not find
+    # the type of an item after it compared a class with the protocol.
+    @overload
     def __init__(
         self,
-        item_type: Union[TypeEngine[_T], Type[TypeEngine[_T]]],
-        as_tuple: bool = ...,
+        item_type: Type[_HasItemValue[_T]],
+        as_tuple: Literal[False] = ...,
+        dimensions: Optional[Literal[1]] = ...,
+        zero_indexes: bool = ...,
+    ) -> None: ...
+    @overload
+    def __init__(
+        self: ARRAY[Any],
+        item_type: Type[TypeEngine[Any]],
+        as_tuple: bool,
         dimensions: Optional[int] = ...,
+        zero_indexes: bool = ...,
+    ) -> None: ...
+    @overload
+    def __init__(
+        self: ARRAY[Any],
+        item_type: Type[TypeEngine[Any]],
+        as_tuple: bool = ...,
+        *,
+        dimensions: Optional[int],
+        zero_indexes: bool = ...,
+    ) -> None: ...
+    @overload
+    def __init__(
+        self,
+        item_type: _HasItemValue[_T],
+        as_tuple: Literal[False] = ...,
+        dimensions: Optional[Literal[1]] = ...,
+        zero_indexes: bool = ...,
+    ) -> None: ...
+    @overload
+    def __init__(
+        self: ARRAY[Any],
+        item_type: TypeEngine[Any],
+        as_tuple: bool,
+        dimensions: Optional[int] = ...,
+        zero_indexes: bool = ...,
+    ) -> None: ...
+    @overload
+    def __init__(
+        self: ARRAY[Any],
+        item_type: TypeEngine[Any],
+        as_tuple: bool = ...,
+        *,
+        dimensions: Optional[int],
         zero_indexes: bool = ...,
     ) -> None: ...
     @property

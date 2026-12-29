@@ -23,6 +23,7 @@ from .sqltypes import TableValueType
 from .visitors import Traversible
 from .visitors import TraversibleType
 from .. import util
+from .._typing import _HasPythonValue
 from ..engine import Dialect
 from ..util import compat
 
@@ -96,9 +97,10 @@ class TypeEngine(Traversible, Generic[_T]):
     def get_dbapi_type(self, dbapi: Any) -> Any: ...
     @property
     def python_type(self) -> Type[_T]: ...
+    # the value is always the one of this type, the variant is for one database
     def with_variant(
-        self,
-        type_: Union[Type[TypeEngine[_U]], TypeEngine[_U]],
+        self: _HasPythonValue[_U],
+        type_: Union[Type[TypeEngine[Any]], TypeEngine[Any]],
         dialect_name: str,
     ) -> Variant[_U]: ...
     def as_generic(self, allow_nulltype: bool = ...) -> TypeEngine[Any]: ...
@@ -182,8 +184,8 @@ class Variant(TypeDecorator[_T]):
     ) -> Union[_VT, TypeEngine[Any]]: ...
     def load_dialect_impl(self, dialect: Dialect) -> TypeEngine[Any]: ...
     def with_variant(
-        self,
-        type_: Union[Type[TypeEngine[_U]], TypeEngine[_U]],
+        self: _HasPythonValue[_U],
+        type_: Union[Type[TypeEngine[Any]], TypeEngine[Any]],
         dialect_name: str,
     ) -> Variant[_U]: ...
     @property

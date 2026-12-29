@@ -28,12 +28,13 @@ from .elements import NamedColumn
 from .elements import Over
 from .elements import TableValuedColumn
 from .elements import WithinGroup
-from .schema import _HasPythonValue
 from .schema import Sequence
 from .selectable import FromClause
 from .selectable import Select
 from .selectable import TableValuedAlias
 from .visitors import TraversibleType
+
+from .._typing import _HasPythonValue
 
 _T = TypeVar("_T")
 _T_co = TypeVar("_T_co", covariant=True)

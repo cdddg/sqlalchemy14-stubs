@@ -59,9 +59,18 @@ def test_uuid() -> None:
 
 
 def test_uuid_annotation() -> None:
-    # like at runtime, UUID without an argument is str
-    column: "Column[UUID]" = Column(UUID)
-    assert not column.type.as_uuid
+    # nothing is known about the value without an argument
+    def key() -> UUID:
+        return UUID(as_uuid=True)
+
+    def is_uuid(column: "Column[UUID]") -> bool:
+        return column.type.as_uuid
+
+    column: "Column[UUID]" = Column(key())
+    assert is_uuid(column)
+    stored = Column(UUID(as_uuid=True), primary_key=True)
+    assert is_uuid(stored)
+    assert not is_uuid(Column(UUID))
     objects: "Column[UUID[uuid.UUID]]" = Column(UUID(as_uuid=True))
     assert objects.type.as_uuid
 
@@ -91,10 +100,11 @@ if TYPE_CHECKING:
 
     assert_type(Values().key, uuid.UUID)
     assert_type(Values().text, str)
-    # Any with new versions of mypy
+    # str with old versions of mypy, Any with the others
     by_class: str = Values().by_class
+    Values().by_class.upper()
     number: int = Values().key  # E
-    column: "Column[UUID]" = Column(UUID(as_uuid=True))  # E
+    column: "Column[UUID[uuid.UUID]]" = Column(UUID())  # E
     ARRAY(str)  # E
     ARRAY(String, dimensions="1")  # E
     UUID(as_uuid=1)  # E
