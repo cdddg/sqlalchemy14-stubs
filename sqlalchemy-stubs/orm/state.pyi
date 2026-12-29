@@ -1,4 +1,5 @@
 from typing import Any
+from typing import Optional
 
 from . import base as base
 from . import interfaces as interfaces
@@ -13,6 +14,7 @@ from .base import SQL_OK as SQL_OK
 from .path_registry import PathRegistry as PathRegistry
 from .. import inspection as inspection
 from .. import util as util
+from ..ext.asyncio import AsyncSession
 
 class InstanceState(interfaces.InspectionAttrInfo):
     session_id: Any = ...
@@ -47,6 +49,8 @@ class InstanceState(interfaces.InspectionAttrInfo):
     def detached(self): ...
     @property
     def session(self): ...
+    @property
+    def async_session(self) -> Optional[AsyncSession]: ...
     @property
     def object(self): ...
     @property
