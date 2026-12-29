@@ -18,6 +18,7 @@ from .base import INET as INET
 from .base import INTEGER as INTEGER
 from .base import INTERVAL as INTERVAL
 from .base import MACADDR as MACADDR
+from .base import MACADDR8 as MACADDR8
 from .base import MONEY as MONEY
 from .base import NUMERIC as NUMERIC
 from .base import OID as OID

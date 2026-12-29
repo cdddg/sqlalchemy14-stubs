@@ -1,6 +1,7 @@
 from typing import Any
 from typing import Callable
 from typing import Generator
+from typing import Mapping
 from typing import MutableMapping
 from typing import NoReturn
 from typing import Optional
@@ -35,6 +36,9 @@ _TAsyncTransaction = TypeVar("_TAsyncTransaction", bound=AsyncTransaction)
 _TEngine = TypeVar("_TEngine", bound=AsyncEngine)
 
 def create_async_engine(*arg: Any, **kw: Any) -> AsyncEngine: ...
+def async_engine_from_config(
+    configuration: Mapping[str, Any], prefix: str = ..., **kwargs: Any
+) -> AsyncEngine: ...
 
 class AsyncConnectable: ...
 

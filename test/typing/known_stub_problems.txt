@@ -13,6 +13,5 @@ ext/mypy/plugin_t.pyi: "List" is unknown import symbol
 ext/mypy/plugin_t.pyi: "Optional" is unknown import symbol
 ext/mypy/plugin_t.pyi: "Tuple" is unknown import symbol
 processors.pyi: Import "sqlalchemy.cprocessors" could not be resolved
-schema.pyi: "conv" is unknown import symbol
 sql/elements.pyi: "Sequence" is not defined
 util/compat.pyi: "SupportsLessThan" is unknown import symbol

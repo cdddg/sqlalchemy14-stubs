@@ -1,3 +1,4 @@
+from .engine import async_engine_from_config as async_engine_from_config
 from .engine import AsyncConnection as AsyncConnection
 from .engine import AsyncEngine as AsyncEngine
 from .engine import AsyncTransaction as AsyncTransaction
