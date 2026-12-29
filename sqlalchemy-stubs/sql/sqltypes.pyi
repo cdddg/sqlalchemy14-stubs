@@ -43,6 +43,8 @@ _EV = TypeVar("_EV", default=Any)
 
 _NumericType = Union[float, Decimal]
 _N = TypeVar("_N", bound=_NumericType)
+_NU = TypeVar("_NU", bound=Numeric)
+_NV = TypeVar("_NV", bound=_NumericType)
 _F = TypeVar("_F", bound=Float)
 _JSONType = Union[str, float, bool, Mapping[Any, Any], List[Any], None]
 
@@ -164,7 +166,47 @@ class _NumericCommon(  # type: ignore[misc]
         self, dialect: Dialect, coltype: Any
     ) -> Optional[_ResultProcessor[_N]]: ...
 
-class Numeric(_NumericCommon[_NumericType]): ...
+class Numeric(_NumericCommon[_NumericType]):
+    # The value is a float with asdecimal=False.  That is a subclass that is only
+    # in the stubs, and not a type argument of Numeric: new versions of mypy use
+    # Any when a generic class is passed, like Column(Numeric).
+    def _typing_value(self) -> Decimal: ...
+    @overload
+    def __new__(
+        cls: Type[_NU],
+        precision: Optional[Any] = ...,
+        scale: Optional[Any] = ...,
+        decimal_return_scale: Optional[Any] = ...,
+        asdecimal: Literal[True] = ...,
+    ) -> _NU: ...
+    @overload
+    def __new__(
+        cls,
+        precision: Optional[Any] = ...,
+        scale: Optional[Any] = ...,
+        decimal_return_scale: Optional[Any] = ...,
+        *,
+        asdecimal: Literal[False],
+    ) -> _NumericValue[float]: ...
+    @overload
+    def __new__(
+        cls,
+        precision: Optional[Any],
+        scale: Optional[Any],
+        decimal_return_scale: Optional[Any],
+        asdecimal: Literal[False],
+    ) -> _NumericValue[float]: ...
+    @overload
+    def __new__(
+        cls,
+        precision: Optional[Any] = ...,
+        scale: Optional[Any] = ...,
+        decimal_return_scale: Optional[Any] = ...,
+        asdecimal: bool = ...,
+    ) -> _NumericValue[Union[float, Decimal]]: ...
+
+class _NumericValue(Numeric, Generic[_NV]):
+    def _typing_value(self) -> _NV: ...  # type: ignore[override]
 
 class Float(_NumericCommon[float]):
     scale: Any = ...
@@ -451,8 +493,83 @@ class TupleType(TypeEngine[_TE]):
 
 class REAL(Float): ...
 class FLOAT(Float): ...
-class NUMERIC(Numeric): ...
-class DECIMAL(Numeric): ...
+
+class NUMERIC(Numeric):
+    @overload
+    def __new__(
+        cls: Type[_NU],
+        precision: Optional[Any] = ...,
+        scale: Optional[Any] = ...,
+        decimal_return_scale: Optional[Any] = ...,
+        asdecimal: Literal[True] = ...,
+    ) -> _NU: ...
+    @overload
+    def __new__(
+        cls,
+        precision: Optional[Any] = ...,
+        scale: Optional[Any] = ...,
+        decimal_return_scale: Optional[Any] = ...,
+        *,
+        asdecimal: Literal[False],
+    ) -> _NUMERICValue[float]: ...
+    @overload
+    def __new__(
+        cls,
+        precision: Optional[Any],
+        scale: Optional[Any],
+        decimal_return_scale: Optional[Any],
+        asdecimal: Literal[False],
+    ) -> _NUMERICValue[float]: ...
+    @overload
+    def __new__(
+        cls,
+        precision: Optional[Any] = ...,
+        scale: Optional[Any] = ...,
+        decimal_return_scale: Optional[Any] = ...,
+        asdecimal: bool = ...,
+    ) -> _NUMERICValue[Union[float, Decimal]]: ...
+
+class _NUMERICValue(NUMERIC, Generic[_NV]):
+    def _typing_value(self) -> _NV: ...  # type: ignore[override]
+
+class DECIMAL(Numeric):
+    @overload
+    def __new__(
+        cls: Type[_NU],
+        precision: Optional[Any] = ...,
+        scale: Optional[Any] = ...,
+        decimal_return_scale: Optional[Any] = ...,
+        asdecimal: Literal[True] = ...,
+    ) -> _NU: ...
+    @overload
+    def __new__(
+        cls,
+        precision: Optional[Any] = ...,
+        scale: Optional[Any] = ...,
+        decimal_return_scale: Optional[Any] = ...,
+        *,
+        asdecimal: Literal[False],
+    ) -> _DECIMALValue[float]: ...
+    @overload
+    def __new__(
+        cls,
+        precision: Optional[Any],
+        scale: Optional[Any],
+        decimal_return_scale: Optional[Any],
+        asdecimal: Literal[False],
+    ) -> _DECIMALValue[float]: ...
+    @overload
+    def __new__(
+        cls,
+        precision: Optional[Any] = ...,
+        scale: Optional[Any] = ...,
+        decimal_return_scale: Optional[Any] = ...,
+        asdecimal: bool = ...,
+    ) -> _DECIMALValue[Union[float, Decimal]]: ...
+
+class _DECIMALValue(DECIMAL, Generic[_NV]):
+    def _typing_value(self) -> _NV: ...  # type: ignore[override]
+
 class INTEGER(Integer): ...
 
 INT = INTEGER

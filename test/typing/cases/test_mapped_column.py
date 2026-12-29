@@ -15,7 +15,6 @@ from typing import Dict
 from typing import List
 from typing import Optional
 from typing import TYPE_CHECKING
-from typing import Union
 
 from sqlalchemy import ARRAY
 from sqlalchemy import Boolean
@@ -105,7 +104,7 @@ def test_nullable() -> None:
         assert_type(user.nickname, Optional[str])
         assert_type(user.created, Optional[datetime])
         assert_type(user.score, Optional[float])
-        assert_type(user.amount, Union[float, Decimal, None])
+        assert_type(user.amount, Optional[Decimal])  # E[mypy-plugin]
         assert_type(user.code, Optional[str])
 
     user = User()
