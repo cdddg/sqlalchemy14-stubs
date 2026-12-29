@@ -384,13 +384,13 @@ class JSON(
 
 class ARRAY(
     SchemaEventTarget,
-    Indexable[List[_TE]],
-    Concatenable[List[_TE]],
-    TypeEngine[List[_TE]],
+    Indexable[List[_T]],
+    Concatenable[List[_T]],
+    TypeEngine[List[_T]],
 ):
     class Comparator(
-        Indexable.Comparator["ARRAY[_TE]"],
-        Concatenable.Comparator["ARRAY[_TE]"],
+        Indexable.Comparator["ARRAY[_T]"],
+        Concatenable.Comparator["ARRAY[_T]"],
     ):
         def contains(self, *arg: Any, **kw: Any) -> None: ...  # type: ignore[override]
         def any(
@@ -399,14 +399,14 @@ class ARRAY(
         def all(
             self, other: Any, operator: Optional[Any] = ...
         ) -> BinaryExpression[Any]: ...
-    comparator_factory: Type[Comparator[_TE]] = ...  # type: ignore[assignment]
-    item_type: _TE = ...
+    comparator_factory: Type[Comparator[_T]] = ...  # type: ignore[assignment]
+    item_type: TypeEngine[_T] = ...
     as_tuple: bool = ...
     dimensions: Optional[int] = ...
     zero_indexes: bool = ...
     def __init__(
         self,
-        item_type: Union[_TE, Type[_TE]],
+        item_type: Union[TypeEngine[_T], Type[TypeEngine[_T]]],
         as_tuple: bool = ...,
         dimensions: Optional[int] = ...,
         zero_indexes: bool = ...,
