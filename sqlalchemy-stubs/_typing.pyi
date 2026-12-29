@@ -7,6 +7,8 @@ from typing import Type
 from typing import TypeVar
 from typing import Union
 
+from typing_extensions import Protocol
+
 _T = TypeVar("_T")
 
 class _TypeToInstance(Generic[_T]):
@@ -31,3 +33,9 @@ _T_co = TypeVar("_T_co", covariant=True)
 # Only for the stubs, the base class of Mapped.  select() can not use Mapped: it
 # has another base class that is Any, and type checkers handle that differently.
 class _MappedValue(Generic[_T_co]): ...
+
+# Only for the stubs, the first overload of __get__() uses it.  No class has this
+# attribute, so it is only for a class with a base class that is Any, like the
+# result of declarative_base().  Pyrefly also accepts such an instance as None.
+class _UnknownBase(Protocol):
+    _typing_unknown_base: Any

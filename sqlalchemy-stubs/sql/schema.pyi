@@ -19,6 +19,7 @@ from typing_extensions import Never
 from typing_extensions import Protocol
 from typing_extensions import TypeVar
 
+from .._typing import _UnknownBase
 from . import functions
 from . import roles
 from . import sqltypes
@@ -219,6 +220,12 @@ class Column(
     comment: Optional[str] = ...
     computed: Optional[Computed] = ...
     identity: Optional[Identity] = ...
+    @overload
+    def __get__(
+        self: _HasPythonValueType[_T_co, _N_co],
+        instance: _UnknownBase,
+        owner: Any,
+    ) -> Union[_T_co, _N_co]: ...
     @overload
     def __get__(self: _CO, instance: None, owner: Any) -> _CO: ...
     @overload

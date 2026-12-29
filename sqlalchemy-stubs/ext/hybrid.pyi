@@ -8,6 +8,7 @@ from typing import TypeVar
 from typing_extensions import Concatenate
 from typing_extensions import ParamSpec
 
+from .._typing import _UnknownBase
 from .. import util as util
 from ..orm import attributes as attributes
 from ..orm import interfaces as interfaces
@@ -28,6 +29,10 @@ class hybrid_method(interfaces.InspectionAttrInfo, Generic[_P, _T]):
         func: Callable[Concatenate[Any, _P], _T],
         expr: Optional[Callable[..., Any]] = ...,
     ) -> None: ...
+    @overload
+    def __get__(
+        self, instance: _UnknownBase, owner: Any
+    ) -> Callable[_P, _T]: ...
     @overload
     def __get__(self, instance: None, owner: Any) -> Callable[_P, Any]: ...
     @overload
@@ -55,6 +60,8 @@ class hybrid_property(interfaces.InspectionAttrInfo, Generic[_T]):
         custom_comparator: Optional[Callable[[Any], Any]] = ...,
         update_expr: Optional[Callable[[Any, Any], Any]] = ...,
     ) -> None: ...
+    @overload
+    def __get__(self, instance: _UnknownBase, owner: Any) -> _T: ...
     @overload
     def __get__(self, instance: None, owner: Any) -> attributes.Mapped[_T]: ...
     @overload

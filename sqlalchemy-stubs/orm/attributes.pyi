@@ -10,6 +10,7 @@ from typing import Type
 from typing import TypeVar
 from typing import Union
 
+from .._typing import _UnknownBase
 from . import collections as collections
 from . import interfaces as interfaces
 from .base import ATTR_EMPTY as ATTR_EMPTY
@@ -108,6 +109,8 @@ _T = TypeVar("_T")
 # _MappedValue is first, the types after a base class that is Any are not known
 class Mapped(_MappedValue[_T], QueryableAttribute, Generic[_T]):
     def __init__(self, type: Type[_T]) -> None: ...
+    @overload
+    def __get__(self, instance: _UnknownBase, owner: Any) -> _T: ...
     @overload
     def __get__(self, instance: None, owner: Any) -> Mapped[_T]: ...
     @overload

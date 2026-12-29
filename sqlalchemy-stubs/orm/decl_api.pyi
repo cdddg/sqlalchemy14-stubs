@@ -12,6 +12,7 @@ from typing import Union
 
 from typing_extensions import Protocol
 
+from .._typing import _UnknownBase
 from . import attributes as attributes
 from . import clsregistry as clsregistry
 from . import instrumentation as instrumentation
@@ -68,6 +69,12 @@ class declared_attr(interfaces.TypingMappedAttribute, Generic[_T_co]):
 # Only for the stubs.  This can not be an overload of declared_attr.__get__(),
 # because mypy does not check the type of self there.
 class _declared_property(declared_attr[_T_co]):
+    @overload
+    def __get__(
+        self: _HasDeclaredType[_HasInstanceValue[_V_co]],
+        instance: _UnknownBase,
+        owner: Any,
+    ) -> _V_co: ...
     @overload
     def __get__(self, instance: None, owner: Any) -> _T_co: ...
     @overload
