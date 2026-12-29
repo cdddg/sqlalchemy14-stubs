@@ -37,6 +37,7 @@ from .base import state_str as state_str
 from .. import event as event
 from .. import inspection as inspection
 from .. import util as util
+from .._typing import _MappedValue
 from ..sql import base as sql_base
 from ..sql import ClauseElement
 from ..sql import roles as roles
@@ -100,7 +101,8 @@ class QueryableAttribute(
 
 _T = TypeVar("_T")
 
-class Mapped(QueryableAttribute, Generic[_T]):
+# _MappedValue is first, the types after a base class that is Any are not known
+class Mapped(_MappedValue[_T], QueryableAttribute, Generic[_T]):
     def __init__(self, type: Type[_T]) -> None: ...
     @overload
     def __get__(self, instance: None, owner: Any) -> "Mapped"[_T]: ...

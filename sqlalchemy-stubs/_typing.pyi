@@ -25,3 +25,9 @@ _ExecuteOptions = Mapping[Any, Any]
 TypingExecuteOptions = _ExecuteOptions
 TypingExecuteParams = _ExecuteParams
 TypingTypeToInstance = _TypeToInstance
+
+_T_co = TypeVar("_T_co", covariant=True)
+
+# Only for the stubs, the base class of Mapped.  select() can not use Mapped: it
+# has another base class that is Any, and type checkers handle that differently.
+class _MappedValue(Generic[_T_co]): ...

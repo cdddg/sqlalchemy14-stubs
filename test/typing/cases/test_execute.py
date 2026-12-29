@@ -81,7 +81,7 @@ def test_select() -> None:
     reg.metadata.create_all(engine)
     with Session(engine) as session:
         result = session.execute(select(User))
-        assert_type(result, Result)
+        assert_type(result, "Result[User]")
         assert not isinstance(result, CursorResult)
         assert result.scalars().all() == []
         assert_type(session.execute(text("SELECT 1")), Result)
@@ -109,7 +109,7 @@ def test_async() -> None:
         assert isinstance(result, CursorResult)
         assert result.rowcount == 1
         users = await session.execute(select(User))
-        assert_type(users, Result)
+        assert_type(users, "Result[User]")
         assert len(users.scalars().all()) == 1
         removed = await session.execute(delete(User), None, {})
         assert_type(removed, CursorResult)
@@ -132,7 +132,7 @@ if TYPE_CHECKING:
     async def scoped(session: async_scoped_session) -> None:
         # not run, a scope function is needed
         assert_type(await session.execute(insert(User)), CursorResult)
-        assert_type(await session.execute(select(User)), Result)
+        assert_type(await session.execute(select(User)), "Result[User]")
 
     def wrong(session: Session, connection: AsyncConnection) -> None:
         session.execute(select(User)).rowcount  # E
