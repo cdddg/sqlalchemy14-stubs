@@ -19,6 +19,9 @@ CHANGES = [
     # Column has a second type parameter, mypy shows it in a message
     ("issue_9102.py", '"Column[Integer]"', f'"Column[Integer, {NEVER}]"'),
     ("typing_err2.py", '"Column[String]"', '"Column[String, Any]"'),
+    # the comment hides that relationship() needed an annotation, mypy reports
+    # that it is not used any more
+    ("dataclasses_workaround.py", "  # type: ignore", ""),
 ]
 
 for name, old, new in CHANGES:
