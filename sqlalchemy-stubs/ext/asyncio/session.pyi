@@ -23,7 +23,9 @@ from .result import AsyncResult
 from .result import AsyncScalarResult
 from ..._typing import TypingExecuteOptions as _ExecuteOptions
 from ..._typing import TypingExecuteParams as _ExecuteParams
+from ...engine import Connection
 from ...engine import CursorResult
+from ...engine import Engine
 from ...engine import Result
 from ...engine import ScalarResult
 from ...orm import Session
@@ -83,7 +85,7 @@ class _AsyncSessionTransactionProtocol(Protocol):
     ) -> None: ...
 
 class _AsyncSessionProtocol(
-    _SharedSessionProtocol[Union[AsyncConnection, AsyncEngine]], Protocol
+    _SharedSessionProtocol[Union[Connection, Engine]], Protocol
 ):
     async def __aenter__(
         self: _TAsyncSessionProtocol,
@@ -146,12 +148,16 @@ class _AsyncSessionProtocol(
         statement: Executable,
         params: Optional[_ExecuteParams] = ...,
         execution_options: Optional[_ExecuteOptions] = ...,
+        bind_arguments: Optional[_BindArguments] = ...,
+        **kw: Any,
     ) -> ScalarResult: ...
     async def stream_scalars(
         self,
         statement: Executable,
         params: Optional[_ExecuteParams] = ...,
         execution_options: Optional[_ExecuteOptions] = ...,
+        bind_arguments: Optional[_BindArguments] = ...,
+        **kw: Any,
     ) -> AsyncScalarResult: ...
     async def delete(self, instance: Any) -> None: ...
     async def merge(
@@ -167,7 +173,8 @@ class _AsyncSessionProtocol(
     async def close_all(cls) -> None: ...  # NOTE: Deprecated.
 
 class _AsyncSessionTypingCommon(
-    _SessionNoIoTypingCommon[Union[AsyncConnection, AsyncEngine]],
+    # get_bind() returns the object of the synchronous session
+    _SessionNoIoTypingCommon[Union[Connection, Engine]],
     _SessionClassMethodNoIoTypingCommon,
 ):
     bind: Any = ...
@@ -253,6 +260,8 @@ class _AsyncSessionTypingCommon(
         statement: Select[_M],
         params: Optional[_ExecuteParams] = ...,
         execution_options: Optional[_ExecuteOptions] = ...,
+        bind_arguments: Optional[Mapping[str, Any]] = ...,
+        **kw: Any,
     ) -> ScalarResult[_M]: ...
     @overload
     async def scalars(
@@ -260,6 +269,8 @@ class _AsyncSessionTypingCommon(
         statement: Executable,
         params: Optional[_ExecuteParams] = ...,
         execution_options: Optional[_ExecuteOptions] = ...,
+        bind_arguments: Optional[Mapping[str, Any]] = ...,
+        **kw: Any,
     ) -> ScalarResult: ...
     @overload
     async def stream(
@@ -285,6 +296,8 @@ class _AsyncSessionTypingCommon(
         statement: Select[_M],
         params: Optional[_ExecuteParams] = ...,
         execution_options: Optional[_ExecuteOptions] = ...,
+        bind_arguments: Optional[Mapping[str, Any]] = ...,
+        **kw: Any,
     ) -> AsyncScalarResult[_M]: ...
     @overload
     async def stream_scalars(
@@ -292,6 +305,8 @@ class _AsyncSessionTypingCommon(
         statement: Executable,
         params: Optional[_ExecuteParams] = ...,
         execution_options: Optional[_ExecuteOptions] = ...,
+        bind_arguments: Optional[Mapping[str, Any]] = ...,
+        **kw: Any,
     ) -> AsyncScalarResult: ...
     @classmethod
     async def close_all(self) -> None: ...
