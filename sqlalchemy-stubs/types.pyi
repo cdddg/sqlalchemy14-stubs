@@ -50,6 +50,7 @@ from .sql.sqltypes import VARBINARY as VARBINARY
 from .sql.sqltypes import VARCHAR as VARCHAR
 from .sql.type_api import adapt_type as adapt_type
 from .sql.type_api import to_instance as to_instance
+from .sql.type_api import ExternalType as ExternalType
 from .sql.type_api import TypeDecorator as TypeDecorator
 from .sql.type_api import TypeEngine as TypeEngine
 from .sql.type_api import UserDefinedType as UserDefinedType

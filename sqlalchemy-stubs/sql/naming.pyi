@@ -1,5 +1,6 @@
 from typing import Any
 
+from .elements import conv as conv
 from .schema import Table
 
 class ConventionDict:

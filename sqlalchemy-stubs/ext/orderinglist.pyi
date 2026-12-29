@@ -1,3 +1,4 @@
+from typing import Any
 from typing import Callable
 from typing import List
 from typing import Optional
@@ -7,6 +8,9 @@ from typing import TypeVar
 _T = TypeVar("_T")
 OrderingFunc = Callable[[int, Sequence[_T]], int]
 
+def count_from_0(index: int, collection: Sequence[Any]) -> int: ...
+def count_from_1(index: int, collection: Sequence[Any]) -> int: ...
+def count_from_n_factory(start: int) -> OrderingFunc: ...
 def ordering_list(
     attr: str,
     count_from: Optional[int] = ...,
