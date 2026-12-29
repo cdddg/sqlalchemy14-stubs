@@ -51,3 +51,9 @@ Checks of the stubs
 stubs that are wrong.  A type checker silently uses ``Any`` for them.  The ones that were
 there before this test are in ``known_stub_problems.txt``; remove a line when
 the problem is fixed, do not add new ones.
+
+Check of the package
+--------------------
+
+``test_package.py`` checks the installed package: the name, the license, and that
+every stub is in it.
