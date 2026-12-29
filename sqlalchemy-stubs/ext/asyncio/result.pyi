@@ -25,7 +25,7 @@ _TAsyncMappingResult = TypeVar(
 )
 
 class AsyncCommon(FilterResult):
-    async def close(self) -> None: ...
+    async def close(self) -> None: ...  # type: ignore[override]
 
 class AsyncResult(AsyncCommon, Generic[_First_co]):
     def __init__(self, real_result: Result) -> None: ...

@@ -3,6 +3,7 @@ from typing import ClassVar
 from typing import Collection
 from typing import Generic
 from typing import Iterable
+from typing import List
 from typing import NoReturn
 from typing import Optional
 from typing import overload
@@ -62,6 +63,7 @@ _VA = TypeVar("_VA", bound=Values)
 _SS = TypeVar("_SS", bound=ScalarSelect)
 _SSG = TypeVar("_SSG", bound=SelectStatementGrouping)
 _GS = TypeVar("_GS", bound=GenerativeSelect)
+_HC = TypeVar("_HC", bound=HasCTE)
 _SEL = TypeVar("_SEL", bound=Select)
 _EX = TypeVar("_EX", bound=Exists)
 _TS = TypeVar("_TS", bound=TextualSelect)
@@ -284,6 +286,7 @@ class HasCTE(roles.HasCTERole):
         recursive: bool = ...,
         nesting: bool = ...,
     ) -> CTE: ...
+    def add_cte(self: _HC, cte: CTE) -> _HC: ...
 
 class Subquery(AliasedReturnsRows):
     __visit_name__: str = ...
@@ -621,6 +624,8 @@ class Select(
     ) -> _SEL: ...
     @property
     def froms(self) -> Any: ...
+    @property
+    def columns_clause_froms(self) -> List[FromClause]: ...
     @property
     def inner_columns(self) -> Any: ...
     def is_derived_from(self, fromclause: Any) -> bool: ...

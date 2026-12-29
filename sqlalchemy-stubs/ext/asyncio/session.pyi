@@ -173,6 +173,7 @@ class _AsyncSessionTypingCommon(
     def begin(self, **kw: Any) -> AsyncSessionTransaction: ...
     def begin_nested(self, **kw: Any) -> AsyncSessionTransaction: ...
     async def close(self) -> None: ...
+    async def invalidate(self) -> None: ...
     async def commit(self) -> None: ...
     async def connection(self, **kw: Any) -> AsyncConnection: ...
     async def delete(self, instance: Any) -> None: ...
@@ -260,6 +261,24 @@ class _AsyncSessionTypingCommon(
         execution_options: Optional[_ExecuteOptions] = ...,
     ) -> ScalarResult: ...
     @overload
+    async def stream(
+        self,
+        statement: Select[_M],
+        params: Optional[_ExecuteParams] = ...,
+        execution_options: Optional[_ExecuteOptions] = ...,
+        bind_arguments: Optional[Mapping[str, Any]] = ...,
+        **kw: Any,
+    ) -> AsyncResult[_M]: ...
+    @overload
+    async def stream(
+        self,
+        statement: Any,
+        params: Optional[_ExecuteParams] = ...,
+        execution_options: Optional[_ExecuteOptions] = ...,
+        bind_arguments: Optional[Mapping[str, Any]] = ...,
+        **kw: Any,
+    ) -> AsyncResult: ...
+    @overload
     async def stream_scalars(
         self,
         statement: Select[_M],
@@ -299,24 +318,6 @@ class AsyncSession(
         *arg: _P.args,
         **kw: _P.kwargs,
     ) -> _M: ...
-    @overload
-    async def stream(
-        self,
-        statement: Select[_M],
-        params: Optional[_ExecuteParams] = ...,
-        execution_options: Optional[_ExecuteOptions] = ...,
-        bind_arguments: Optional[Mapping[str, Any]] = ...,
-        **kw: Any,
-    ) -> AsyncResult[_M]: ...
-    @overload
-    async def stream(
-        self,
-        statement: Any,
-        params: Optional[_ExecuteParams] = ...,
-        execution_options: Optional[_ExecuteOptions] = ...,
-        bind_arguments: Optional[Mapping[str, Any]] = ...,
-        **kw: Any,
-    ) -> AsyncResult: ...
     async def __aenter__(self: _TAsyncSession) -> _TAsyncSession: ...
     async def __aexit__(
         self, type_: Any, value: Any, traceback: Any
