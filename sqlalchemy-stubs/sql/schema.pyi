@@ -10,6 +10,7 @@ from typing import Optional
 from typing import overload
 from typing import Sequence as _Sequence
 from typing import Set
+from typing import Tuple
 from typing import Type
 from typing import TypeVar
 from typing import Union
@@ -34,6 +35,7 @@ from .selectable import TableClause
 from .. import util
 from ..engine import Connection
 from ..engine import Engine
+from ..engine.reflection import Inspector
 from ..util import langhelpers
 
 RETAIN_SCHEMA: langhelpers.TypingSymbol
@@ -76,7 +78,29 @@ class Table(DialectKWArgs, SchemaItem, TableClause):
     comment: Optional[str] = ...
     _prefixes: _Sequence[str] = ...
     def __new__(cls: Type[_TAB], *args: Any, **kw: Any) -> _TAB: ...
-    def __init__(self, *args: Any, **kw: Any) -> None: ...
+    def __init__(
+        self,
+        __name: str,
+        __metadata: MetaData,
+        *args: SchemaItem,
+        autoload: bool = ...,
+        autoload_replace: bool = ...,
+        autoload_with: Optional[Union[Engine, Connection, Inspector]] = ...,
+        comment: Optional[str] = ...,
+        extend_existing: bool = ...,
+        implicit_returning: bool = ...,
+        include_columns: Optional[Iterable[str]] = ...,
+        info: MutableMapping[Any, Any] = ...,
+        keep_existing: bool = ...,
+        listeners: Iterable[Tuple[str, Callable[..., Any]]] = ...,
+        mustexist: bool = ...,
+        prefixes: Iterable[str] = ...,
+        quote: Optional[bool] = ...,
+        quote_schema: Optional[bool] = ...,
+        resolve_fks: bool = ...,
+        schema: Optional[Union[str, langhelpers.TypingSymbol]] = ...,
+        **kw: Any,
+    ) -> None: ...
     @property
     def foreign_key_constraints(self) -> Set[ForeignKeyConstraint]: ...
     @property
