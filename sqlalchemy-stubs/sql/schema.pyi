@@ -88,7 +88,7 @@ class Table(DialectKWArgs, SchemaItem, TableClause):
         self,
         __name: str,
         __metadata: MetaData,
-        *args: SchemaItem,
+        *args: Any,
         autoload: bool = ...,
         autoload_replace: bool = ...,
         autoload_with: Optional[Union[Engine, Connection, Inspector]] = ...,
