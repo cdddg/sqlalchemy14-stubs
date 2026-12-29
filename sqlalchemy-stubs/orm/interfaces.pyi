@@ -4,6 +4,7 @@ from typing import Optional
 from typing import overload
 from typing import TypeVar
 
+from .._typing import _UnknownBase
 from .base import TypingMappedAttribute as TypingMappedAttribute
 from .base import EXT_CONTINUE as EXT_CONTINUE
 from .base import EXT_SKIP as EXT_SKIP
@@ -37,6 +38,8 @@ class MapperProperty(
     util.MemoizedSlots,
     Generic[_T],
 ):
+    @overload
+    def __get__(self, instance: _UnknownBase, owner: Any) -> _T: ...
     @overload
     def __get__(self: _MP, instance: None, owner: Any) -> _MP: ...
     @overload
