@@ -19,6 +19,7 @@ from ..engine.create import TypingDebug as _Debug
 from ..engine.create import TypingIsolationLevel as _IsolationLevel
 from ..engine.create import TypingParamStyle as _ParamStyle
 from ..engine.create import TypingResetOnReturn as _ResetOnReturn
+from ..engine.cursor import CursorResult
 from ..engine.url import URL
 from ..pool import Pool
 
@@ -73,7 +74,7 @@ class Connection(_LegacyConnection):
         statement: Any,
         parameters: Optional[_ExecuteParams] = ...,
         execution_options: Optional[_ExecuteOptions] = ...,
-    ) -> Any: ...
+    ) -> CursorResult: ...
     def scalar(  # type: ignore[override]
         self,
         statement: Any,

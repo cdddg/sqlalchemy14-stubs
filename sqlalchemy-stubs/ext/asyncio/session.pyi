@@ -6,6 +6,7 @@ from typing import Iterable
 from typing import Literal
 from typing import Mapping
 from typing import Optional
+from typing import overload
 from typing import Protocol
 from typing import Sequence
 from typing import Type
@@ -22,6 +23,7 @@ from .result import AsyncResult
 from .result import AsyncScalarResult
 from ..._typing import TypingExecuteOptions as _ExecuteOptions
 from ..._typing import TypingExecuteParams as _ExecuteParams
+from ...engine import CursorResult
 from ...engine import Result
 from ...engine import ScalarResult
 from ...orm import Session
@@ -39,6 +41,7 @@ from ...orm.session import (
     TypingSharedSessionProtocol as _SharedSessionProtocol,
 )
 from ...sql import Executable
+from ...sql.dml import UpdateBase
 
 _T = TypeVar("_T")
 _M = TypeVar("_M")
@@ -172,6 +175,16 @@ class _AsyncSessionTypingCommon(
     async def commit(self) -> None: ...
     async def connection(self, **kw: Any) -> AsyncConnection: ...
     async def delete(self, instance: Any) -> None: ...
+    @overload
+    async def execute(
+        self,
+        statement: UpdateBase,
+        params: Optional[_ExecuteParams] = ...,
+        execution_options: Optional[_ExecuteOptions] = ...,
+        bind_arguments: Optional[Mapping[str, Any]] = ...,
+        **kw: Any,
+    ) -> CursorResult: ...
+    @overload
     async def execute(
         self,
         statement: Executable,
