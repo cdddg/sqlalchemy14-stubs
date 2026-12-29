@@ -5,6 +5,7 @@ from typing import Iterable
 from typing import Iterator
 from typing import Optional
 from typing import overload
+from typing import Sequence
 from typing import Set
 from typing import Tuple as _TypingTuple
 from typing import Type

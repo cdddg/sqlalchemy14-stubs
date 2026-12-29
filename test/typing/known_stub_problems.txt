@@ -1,5 +1,4 @@
 # <file>: <message of pyright>, see README.rst
-dialects/mssql/base.pyi: "elements" is not a known attribute of module ".sql"
 dialects/mssql/provision.pyi: Import "...testing.provision" could not be resolved
 dialects/mysql/provision.pyi: Import "...testing.provision" could not be resolved
 dialects/oracle/provision.pyi: Import "...testing.provision" could not be resolved
@@ -13,5 +12,3 @@ ext/mypy/plugin_t.pyi: "List" is unknown import symbol
 ext/mypy/plugin_t.pyi: "Optional" is unknown import symbol
 ext/mypy/plugin_t.pyi: "Tuple" is unknown import symbol
 processors.pyi: Import "sqlalchemy.cprocessors" could not be resolved
-sql/elements.pyi: "Sequence" is not defined
-util/compat.pyi: "SupportsLessThan" is unknown import symbol

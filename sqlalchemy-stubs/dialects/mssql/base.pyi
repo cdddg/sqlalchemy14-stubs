@@ -1,5 +1,6 @@
 from typing import Any
 from typing import Optional
+from typing import TypeVar
 
 from .json import JSON as JSON
 from .json import JSONIndexType as JSONIndexType
@@ -37,6 +38,8 @@ from ...types import VARCHAR as VARCHAR
 from ...util import compat as compat
 from ...util import update_wrapper as update_wrapper
 from ...util.langhelpers import public_factory as public_factory
+
+_TE = TypeVar("_TE", bound=type_api.TypeEngine[Any])
 
 MS_2017_VERSION: Any
 MS_2016_VERSION: Any
@@ -101,12 +104,11 @@ class SMALLMONEY(type_api.TypeEngine): ...
 class UNIQUEIDENTIFIER(type_api.TypeEngine): ...
 class SQL_VARIANT(type_api.TypeEngine): ...
 
-class TryCast(sql.elements.Cast):
+class TryCast(elements.Cast[_TE]):
     __visit_name__: str = ...
     stringify_dialect: str = ...
-    def __init__(self, *arg: Any, **kw: Any) -> None: ...
 
-try_cast: Any
+try_cast = TryCast
 MSDateTime: Any
 MSDate: Any
 MSReal = REAL
