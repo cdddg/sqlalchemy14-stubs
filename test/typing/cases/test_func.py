@@ -70,13 +70,25 @@ def test_explicit_type() -> None:
 
 
 def test_type_of_the_arguments() -> None:
-    # the type is not known here, a variable needs no annotation
-    total = func.sum(column("a", Integer))
-    value: Any = total.type
-    assert isinstance(value, Integer)
+    number, name = column("a", Integer), column("a", String)
+    assert_type(func.sum(number), "functions.sum[Integer]")
+    assert_type(func.max(name), "functions.max[String]")
+    assert_type(func.min(name), "functions.min[String]")
+    assert_type(func.coalesce(number, 0), "functions.coalesce[Integer]")
+    total: Any = func.sum(number).type
+    assert isinstance(total, Integer)
+    assert isinstance(func.max(name).type, String)
+    assert_type(func.max(number, type_=Numeric), "functions.max[Numeric]")
+
+
+def test_unknown_type_of_the_arguments() -> None:
+    # a variable needs no annotation
     first = func.coalesce(column("a"), 1)
+    assert_type(first, "functions.coalesce[Any]")
+    value: Any = first.type
+    assert isinstance(value, Integer)
     assert str(first) == "coalesce(a, :coalesce_1)"
-    assert isinstance(func.max(column("a", String)).type, String)
+    assert_type(func.sum(1), "functions.sum[Any]")
 
 
 def test_other_functions() -> None:

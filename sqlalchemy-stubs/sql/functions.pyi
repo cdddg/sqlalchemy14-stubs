@@ -28,12 +28,14 @@ from .elements import NamedColumn
 from .elements import Over
 from .elements import TableValuedColumn
 from .elements import WithinGroup
+from .schema import _HasPythonValue
 from .schema import Sequence
 from .selectable import FromClause
 from .selectable import Select
 from .selectable import TableValuedAlias
 from .visitors import TraversibleType
 
+_T = TypeVar("_T")
 _T_co = TypeVar("_T_co", covariant=True)
 _TE = TypeVar("_TE", bound=type_api.TypeEngine[Any])
 _FE = TypeVar("_FE", bound=FunctionElement[Any])
@@ -154,7 +156,11 @@ class _GenericFunctionGenerator(_FunctionGenerator):
     current_timestamp = _functions.current_timestamp
     current_user = _functions.current_user
     dense_rank = _functions.dense_rank
+    coalesce = _functions.coalesce
     localtime = _functions.localtime
+    max = _functions.max
+    min = _functions.min
+    sum = _functions.sum
     localtimestamp = _functions.localtimestamp
     next_value = _functions.next_value
     now = _functions.now
@@ -165,15 +171,9 @@ class _GenericFunctionGenerator(_FunctionGenerator):
     user = _functions.user
     # the SQL type depends on the arguments
     @property
-    def coalesce(self) -> Type[_functions.coalesce[Any]]: ...
-    @property
     def cube(self) -> Type[_functions.cube[Any]]: ...
     @property
     def grouping_sets(self) -> Type[_functions.grouping_sets[Any]]: ...
-    @property
-    def max(self) -> Type[_functions.max[Any]]: ...
-    @property
-    def min(self) -> Type[_functions.min[Any]]: ...
     @property
     def mode(self) -> Type[_functions.mode[Any]]: ...
     @property
@@ -184,8 +184,6 @@ class _GenericFunctionGenerator(_FunctionGenerator):
     def random(self) -> Type[_functions.random[Any]]: ...
     @property
     def rollup(self) -> Type[_functions.rollup[Any]]: ...
-    @property
-    def sum(self) -> Type[_functions.sum[Any]]: ...
 
 func: _GenericFunctionGenerator
 modifier: _FunctionGenerator
@@ -201,6 +199,8 @@ class Function(FunctionElement[_TE]):
     type: _TypeDescriptor[sqltypes.NullType] = ...  # type: ignore[assignment]
     packagenames: Any = ...
     name: Any = ...
+    # only for the stubs, _typing_selected_value() uses it
+    def _typing_sql_type(self) -> _TE: ...
     @overload
     def __init__(
         self: Function[sqltypes.NullType],
@@ -213,6 +213,9 @@ class Function(FunctionElement[_TE]):
     def __init__(
         self, name: Any, *clauses: Any, type_: Union[_TE, Type[_TE]], **kw: Any
     ) -> None: ...
+
+class _HasSQLType(Protocol[_T_co]):
+    def _typing_sql_type(self) -> _HasPythonValue[_T_co]: ...
 
 class _GenericMeta(TraversibleType):
     def __init__(cls, clsname: Any, bases: Any, clsdict: Any) -> None: ...
@@ -245,21 +248,125 @@ class next_value(GenericFunction[_TE]):
 class AnsiFunction(GenericFunction[_TE]):
     inherit_cache: bool = ...
 
+# The type is the one of the first argument that has a type.  It is only known
+# when this is the first argument.
 class ReturnTypeFromArgs(GenericFunction[_TE]):
     inherit_cache: bool = ...
     def __init__(self, *args: Any, **kwargs: Any) -> None: ...
 
 class coalesce(ReturnTypeFromArgs[_TE]):
     inherit_cache: bool = ...
+    @overload
+    def __init__(
+        self: coalesce[Any],
+        __arg: ColumnElement[sqltypes.NullType],
+        *args: Any,
+        type_: None = ...,
+        **kwargs: Any,
+    ) -> None: ...
+    @overload
+    def __init__(
+        self,
+        __arg: ColumnElement[_TE],
+        *args: Any,
+        type_: None = ...,
+        **kwargs: Any,
+    ) -> None: ...
+    @overload
+    def __init__(
+        self: coalesce[Any], *args: Any, type_: None = ..., **kwargs: Any
+    ) -> None: ...
+    @overload
+    def __init__(
+        self, *args: Any, type_: Union[_TE, Type[_TE]], **kwargs: Any
+    ) -> None: ...
+    def _typing_selected_value(self: _HasSQLType[_T]) -> _T: ...
 
+# _typing_selected_value() is used by select().  The value of max(), min() and
+# sum() is None when there are no rows.
 class max(ReturnTypeFromArgs[_TE]):
     inherit_cache: bool = ...
+    @overload
+    def __init__(
+        self: max[Any],
+        __arg: ColumnElement[sqltypes.NullType],
+        *args: Any,
+        type_: None = ...,
+        **kwargs: Any,
+    ) -> None: ...
+    @overload
+    def __init__(
+        self,
+        __arg: ColumnElement[_TE],
+        *args: Any,
+        type_: None = ...,
+        **kwargs: Any,
+    ) -> None: ...
+    @overload
+    def __init__(
+        self: max[Any], *args: Any, type_: None = ..., **kwargs: Any
+    ) -> None: ...
+    @overload
+    def __init__(
+        self, *args: Any, type_: Union[_TE, Type[_TE]], **kwargs: Any
+    ) -> None: ...
+    def _typing_selected_value(self: _HasSQLType[_T]) -> Optional[_T]: ...
 
 class min(ReturnTypeFromArgs[_TE]):
     inherit_cache: bool = ...
+    @overload
+    def __init__(
+        self: min[Any],
+        __arg: ColumnElement[sqltypes.NullType],
+        *args: Any,
+        type_: None = ...,
+        **kwargs: Any,
+    ) -> None: ...
+    @overload
+    def __init__(
+        self,
+        __arg: ColumnElement[_TE],
+        *args: Any,
+        type_: None = ...,
+        **kwargs: Any,
+    ) -> None: ...
+    @overload
+    def __init__(
+        self: min[Any], *args: Any, type_: None = ..., **kwargs: Any
+    ) -> None: ...
+    @overload
+    def __init__(
+        self, *args: Any, type_: Union[_TE, Type[_TE]], **kwargs: Any
+    ) -> None: ...
+    def _typing_selected_value(self: _HasSQLType[_T]) -> Optional[_T]: ...
 
 class sum(ReturnTypeFromArgs[_TE]):
     inherit_cache: bool = ...
+    @overload
+    def __init__(
+        self: sum[Any],
+        __arg: ColumnElement[sqltypes.NullType],
+        *args: Any,
+        type_: None = ...,
+        **kwargs: Any,
+    ) -> None: ...
+    @overload
+    def __init__(
+        self,
+        __arg: ColumnElement[_TE],
+        *args: Any,
+        type_: None = ...,
+        **kwargs: Any,
+    ) -> None: ...
+    @overload
+    def __init__(
+        self: sum[Any], *args: Any, type_: None = ..., **kwargs: Any
+    ) -> None: ...
+    @overload
+    def __init__(
+        self, *args: Any, type_: Union[_TE, Type[_TE]], **kwargs: Any
+    ) -> None: ...
+    def _typing_selected_value(self: _HasSQLType[_T]) -> Optional[_T]: ...
 
 class now(GenericFunction[_TE]):
     type: _TypeDescriptor[Type[sqltypes.DateTime]] = ...  # type: ignore[assignment]
@@ -328,6 +435,7 @@ class count(GenericFunction[_TE]):
         type_: Union[_TE, Type[_TE]],
         **kwargs: Any,
     ) -> None: ...
+    def _typing_selected_value(self: _HasSQLType[_T]) -> _T: ...
 
 class current_date(AnsiFunction[_TE]):
     type: _TypeDescriptor[Type[sqltypes.Date]] = ...  # type: ignore[assignment]
