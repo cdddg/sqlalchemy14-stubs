@@ -22,6 +22,12 @@ from .decl_api import synonym_for as synonym_for
 from .descriptor_props import CompositeProperty as CompositeProperty
 from .descriptor_props import SynonymProperty as SynonymProperty
 from .dynamic import AppenderQuery as AppenderQuery
+from .events import AttributeEvents as AttributeEvents
+from .events import InstanceEvents as InstanceEvents
+from .events import InstrumentationEvents as InstrumentationEvents
+from .events import MapperEvents as MapperEvents
+from .events import QueryEvents as QueryEvents
+from .events import SessionEvents as SessionEvents
 from .identity import IdentityMap as IdentityMap
 from .instrumentation import ClassManager as ClassManager
 from .interfaces import EXT_CONTINUE as EXT_CONTINUE
@@ -35,6 +41,7 @@ from .interfaces import MapperProperty as MapperProperty
 from .interfaces import NOT_EXTENSION as NOT_EXTENSION
 from .interfaces import ONETOMANY as ONETOMANY
 from .interfaces import PropComparator as PropComparator
+from .interfaces import UserDefinedOption as UserDefinedOption
 from .loading import merge_frozen_result as merge_frozen_result
 from .loading import merge_result as merge_result
 from .mapper import class_mapper as class_mapper

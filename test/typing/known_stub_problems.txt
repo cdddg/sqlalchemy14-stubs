@@ -3,7 +3,6 @@ dialects/mssql/base.pyi: "elements" is not a known attribute of module ".sql"
 dialects/mssql/provision.pyi: Import "...testing.provision" could not be resolved
 dialects/mysql/provision.pyi: Import "...testing.provision" could not be resolved
 dialects/oracle/provision.pyi: Import "...testing.provision" could not be resolved
-dialects/postgresql/array.pyi: "ClauseList" is not a known attribute of module ".expression"
 dialects/postgresql/provision.pyi: Import "...testing.provision" could not be resolved
 dialects/sqlite/provision.pyi: Import "...testing.provision" could not be resolved
 ext/mypy/plugin.pyi: "Optional" is unknown import symbol
