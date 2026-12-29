@@ -45,6 +45,9 @@ class BaseRow:
     def __getattr__(self, name: Any) -> Any: ...
 
 class Row(BaseRow, Sequence[Any]):
+    # the value when a column has this name, otherwise the method of Sequence
+    count: Any  # type: ignore[assignment]
+    index: Any  # type: ignore[assignment]
     @property
     def _mapping(self) -> RowMapping: ...
     def __contains__(self, key: Any) -> bool: ...
