@@ -12,10 +12,12 @@ from typing import Sequence as _Sequence
 from typing import Set
 from typing import Tuple
 from typing import Type
-from typing import TypeVar
 from typing import Union
 
 from typing_extensions import Literal
+from typing_extensions import Never
+from typing_extensions import Protocol
+from typing_extensions import TypeVar
 
 from . import functions
 from . import roles
@@ -46,6 +48,9 @@ _T = TypeVar("_T")
 
 _TE = TypeVar("_TE", bound=type_api.TypeEngine[Any])
 _TAB = TypeVar("_TAB", bound=Table)
+_T_co = TypeVar("_T_co", covariant=True)
+# None when the column is nullable, Never when it is not
+_N_co = TypeVar("_N_co", covariant=True, default=Any)
 _CO = TypeVar("_CO", bound=Column[Any])
 _FK = TypeVar("_FK", bound=ForeignKey)
 _FKC = TypeVar("_FKC", bound=ForeignKeyConstraint)
@@ -162,9 +167,33 @@ class Table(DialectKWArgs, SchemaItem, TableClause):
     @_autoincrement_column.setter
     def _autoincrement_column(self, value: Optional[Column[Any]]) -> None: ...
 
-class Column(DialectKWArgs, SchemaItem, ColumnClause[_TE]):
+class _HasPythonValue(Protocol[_T_co]):
+    def _typing_value(self) -> _T_co: ...
+
+class _HasPythonValueType(Protocol[_T_co, _N_co]):
+    @property
+    def type(self) -> _HasPythonValue[_T_co]: ...
+    def _typing_null(self) -> _N_co: ...
+
+class _ColumnSetter:
+    # The value is not checked, a SQL expression can be assigned as well.
+    #
+    # This is not in Column, because pyright ignores a check for None after an
+    # assignment when __get__ and __set__ of one class have different types.
+    # The value is not Any, because mypy would use Any after an assignment.
+    def __set__(self, instance: Any, value: object) -> None: ...
+
+class Column(
+    DialectKWArgs,
+    SchemaItem,
+    ColumnClause[_TE],
+    _ColumnSetter,
+    Generic[_TE, _N_co],
+):
+    def _typing_null(self) -> _N_co: ...
     __visit_name__: str = ...
     name: str = ...
+    type: _TE = ...
     inherit_cache: bool = ...
     key: Optional[str] = ...
     primary_key: bool = ...
@@ -184,8 +213,60 @@ class Column(DialectKWArgs, SchemaItem, ColumnClause[_TE]):
     computed: Optional[Computed] = ...
     identity: Optional[Identity] = ...
     @overload
+    def __get__(self: _CO, instance: None, owner: Any) -> _CO: ...
+    @overload
+    def __get__(
+        self: _HasPythonValueType[_T_co, _N_co], instance: object, owner: Any
+    ) -> Union[_T_co, _N_co]: ...
+    @overload
     def __init__(
-        self,
+        self: Column[_TE, Never],
+        __name: str,
+        __type: Union[_TE, Type[_TE]],
+        *args: SchemaEventTarget,
+        nullable: Literal[False],
+        autoincrement: Union[bool, Literal["auto", "ignore_fk"]] = ...,
+        default: Optional[Any] = ...,
+        doc: Optional[str] = ...,
+        key: Optional[str] = ...,
+        index: Optional[bool] = ...,
+        info: MutableMapping[Any, Any] = ...,
+        onupdate: Optional[Any] = ...,
+        primary_key: bool = ...,
+        server_default: Optional[_ServerDefaultType] = ...,
+        server_onupdate: Optional[FetchedValue] = ...,
+        quote: Optional[bool] = ...,
+        unique: Optional[bool] = ...,
+        system: bool = ...,
+        comment: Optional[str] = ...,
+        **kwargs: Any,
+    ) -> None: ...
+    @overload
+    def __init__(
+        self: Column[_TE, Never],
+        __name: str,
+        __type: Union[_TE, Type[_TE]],
+        *args: SchemaEventTarget,
+        primary_key: Literal[True],
+        autoincrement: Union[bool, Literal["auto", "ignore_fk"]] = ...,
+        default: Optional[Any] = ...,
+        doc: Optional[str] = ...,
+        key: Optional[str] = ...,
+        index: Optional[bool] = ...,
+        info: MutableMapping[Any, Any] = ...,
+        nullable: bool = ...,
+        onupdate: Optional[Any] = ...,
+        server_default: Optional[_ServerDefaultType] = ...,
+        server_onupdate: Optional[FetchedValue] = ...,
+        quote: Optional[bool] = ...,
+        unique: Optional[bool] = ...,
+        system: bool = ...,
+        comment: Optional[str] = ...,
+        **kwargs: Any,
+    ) -> None: ...
+    @overload
+    def __init__(
+        self: Column[_TE, None],
         __name: str,
         __type: Union[_TE, Type[_TE]],
         *args: SchemaEventTarget,
@@ -208,7 +289,51 @@ class Column(DialectKWArgs, SchemaItem, ColumnClause[_TE]):
     ) -> None: ...
     @overload
     def __init__(
-        self,
+        self: Column[_TE, Never],
+        __type: Union[_TE, Type[_TE]],
+        *args: SchemaEventTarget,
+        nullable: Literal[False],
+        autoincrement: Union[bool, Literal["auto", "ignore_fk"]] = ...,
+        default: Optional[Any] = ...,
+        doc: Optional[str] = ...,
+        key: Optional[str] = ...,
+        index: Optional[bool] = ...,
+        info: MutableMapping[Any, Any] = ...,
+        onupdate: Optional[Any] = ...,
+        primary_key: bool = ...,
+        server_default: Optional[_ServerDefaultType] = ...,
+        server_onupdate: Optional[FetchedValue] = ...,
+        quote: Optional[bool] = ...,
+        unique: Optional[bool] = ...,
+        system: bool = ...,
+        comment: Optional[str] = ...,
+        **kwargs: Any,
+    ) -> None: ...
+    @overload
+    def __init__(
+        self: Column[_TE, Never],
+        __type: Union[_TE, Type[_TE]],
+        *args: SchemaEventTarget,
+        primary_key: Literal[True],
+        autoincrement: Union[bool, Literal["auto", "ignore_fk"]] = ...,
+        default: Optional[Any] = ...,
+        doc: Optional[str] = ...,
+        key: Optional[str] = ...,
+        index: Optional[bool] = ...,
+        info: MutableMapping[Any, Any] = ...,
+        nullable: bool = ...,
+        onupdate: Optional[Any] = ...,
+        server_default: Optional[_ServerDefaultType] = ...,
+        server_onupdate: Optional[FetchedValue] = ...,
+        quote: Optional[bool] = ...,
+        unique: Optional[bool] = ...,
+        system: bool = ...,
+        comment: Optional[str] = ...,
+        **kwargs: Any,
+    ) -> None: ...
+    @overload
+    def __init__(
+        self: Column[_TE, None],
         __type: Union[_TE, Type[_TE]],
         *args: SchemaEventTarget,
         autoincrement: Union[bool, Literal["auto", "ignore_fk"]] = ...,
@@ -230,7 +355,51 @@ class Column(DialectKWArgs, SchemaItem, ColumnClause[_TE]):
     ) -> None: ...
     @overload
     def __init__(
-        self: Column[sqltypes.NullType],
+        self: Column[sqltypes.NullType, Never],
+        __name: str,
+        *args: SchemaEventTarget,
+        nullable: Literal[False],
+        autoincrement: Union[bool, Literal["auto", "ignore_fk"]] = ...,
+        default: Optional[Any] = ...,
+        doc: Optional[str] = ...,
+        key: Optional[str] = ...,
+        index: Optional[bool] = ...,
+        info: MutableMapping[Any, Any] = ...,
+        onupdate: Optional[Any] = ...,
+        primary_key: bool = ...,
+        server_default: Optional[_ServerDefaultType] = ...,
+        server_onupdate: Optional[FetchedValue] = ...,
+        quote: Optional[bool] = ...,
+        unique: Optional[bool] = ...,
+        system: bool = ...,
+        comment: Optional[str] = ...,
+        **kwargs: Any,
+    ) -> None: ...
+    @overload
+    def __init__(
+        self: Column[sqltypes.NullType, Never],
+        __name: str,
+        *args: SchemaEventTarget,
+        primary_key: Literal[True],
+        autoincrement: Union[bool, Literal["auto", "ignore_fk"]] = ...,
+        default: Optional[Any] = ...,
+        doc: Optional[str] = ...,
+        key: Optional[str] = ...,
+        index: Optional[bool] = ...,
+        info: MutableMapping[Any, Any] = ...,
+        nullable: bool = ...,
+        onupdate: Optional[Any] = ...,
+        server_default: Optional[_ServerDefaultType] = ...,
+        server_onupdate: Optional[FetchedValue] = ...,
+        quote: Optional[bool] = ...,
+        unique: Optional[bool] = ...,
+        system: bool = ...,
+        comment: Optional[str] = ...,
+        **kwargs: Any,
+    ) -> None: ...
+    @overload
+    def __init__(
+        self: Column[sqltypes.NullType, None],
         __name: str,
         *args: SchemaEventTarget,
         autoincrement: Union[bool, Literal["auto", "ignore_fk"]] = ...,
@@ -252,7 +421,49 @@ class Column(DialectKWArgs, SchemaItem, ColumnClause[_TE]):
     ) -> None: ...
     @overload
     def __init__(
-        self: Column[sqltypes.NullType],
+        self: Column[sqltypes.NullType, Never],
+        *args: SchemaEventTarget,
+        nullable: Literal[False],
+        autoincrement: Union[bool, Literal["auto", "ignore_fk"]] = ...,
+        default: Optional[Any] = ...,
+        doc: Optional[str] = ...,
+        key: Optional[str] = ...,
+        index: Optional[bool] = ...,
+        info: MutableMapping[Any, Any] = ...,
+        onupdate: Optional[Any] = ...,
+        primary_key: bool = ...,
+        server_default: Optional[_ServerDefaultType] = ...,
+        server_onupdate: Optional[FetchedValue] = ...,
+        quote: Optional[bool] = ...,
+        unique: Optional[bool] = ...,
+        system: bool = ...,
+        comment: Optional[str] = ...,
+        **kwargs: Any,
+    ) -> None: ...
+    @overload
+    def __init__(
+        self: Column[sqltypes.NullType, Never],
+        *args: SchemaEventTarget,
+        primary_key: Literal[True],
+        autoincrement: Union[bool, Literal["auto", "ignore_fk"]] = ...,
+        default: Optional[Any] = ...,
+        doc: Optional[str] = ...,
+        key: Optional[str] = ...,
+        index: Optional[bool] = ...,
+        info: MutableMapping[Any, Any] = ...,
+        nullable: bool = ...,
+        onupdate: Optional[Any] = ...,
+        server_default: Optional[_ServerDefaultType] = ...,
+        server_onupdate: Optional[FetchedValue] = ...,
+        quote: Optional[bool] = ...,
+        unique: Optional[bool] = ...,
+        system: bool = ...,
+        comment: Optional[str] = ...,
+        **kwargs: Any,
+    ) -> None: ...
+    @overload
+    def __init__(
+        self: Column[sqltypes.NullType, None],
         *args: SchemaEventTarget,
         autoincrement: Union[bool, Literal["auto", "ignore_fk"]] = ...,
         default: Optional[Any] = ...,
@@ -278,7 +489,8 @@ class Column(DialectKWArgs, SchemaItem, ColumnClause[_TE]):
 class ForeignKey(DialectKWArgs, SchemaItem):
     __visit_name__: str = ...
     constraint: Optional[ForeignKeyConstraint] = ...
-    parent: Optional[Column[Any]] = ...
+    @property
+    def parent(self) -> Optional[Column[Any]]: ...
     use_alter: bool = ...
     name: Optional[str] = ...
     onupdate: Optional[str] = ...
@@ -314,7 +526,8 @@ class DefaultGenerator(SchemaItem):
     __visit_name__: str = ...
     is_sequence: bool = ...
     is_server_default: bool = ...
-    column: Optional[Column[Any]] = ...
+    @property
+    def column(self) -> Optional[Column[Any]]: ...
     for_update: bool = ...
     def __init__(self, for_update: bool = ...) -> None: ...
     def execute(
@@ -656,7 +869,8 @@ class Computed(FetchedValue, SchemaItem):
     __visit_name__: str = ...
     sqltext: ClauseElement = ...
     persisted: Optional[bool] = ...
-    column: Optional[Column[Any]] = ...
+    @property
+    def column(self) -> Optional[Column[Any]]: ...
     def __init__(
         self,
         sqltext: Union[str, ClauseElement],
@@ -670,7 +884,8 @@ class Identity(IdentityOptions, FetchedValue, SchemaItem):
     __visit_name__: str = ...
     always: bool = ...
     on_null: Optional[bool] = ...
-    column: Optional[Column[Any]] = ...
+    @property
+    def column(self) -> Optional[Column[Any]]: ...
     def __init__(
         self,
         always: bool = ...,

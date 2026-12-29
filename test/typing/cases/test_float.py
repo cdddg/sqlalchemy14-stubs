@@ -37,8 +37,8 @@ def test_float() -> None:
     assert float_type(Float(10)).python_type is float
     assert float_type(Float(asdecimal=False)).python_type is float
     assert_type(Float(), Float)
-    assert_type(Column(Float), "Column[Float]")
-    assert_type(Column("a", Float(10)), "Column[Float]")
+    assert_type(Column(Float), "Column[Float, None]")
+    assert_type(Column("a", Float(10)), "Column[Float, None]")
 
 
 def test_subclasses() -> None:
@@ -53,7 +53,7 @@ def test_numeric() -> None:
     assert number_type(Numeric()).python_type is Decimal
     assert number_type(Numeric(10, 2)).python_type is Decimal
     assert number_type(NUMERIC(asdecimal=False)).python_type is float
-    assert_type(Column(Numeric), "Column[Numeric]")
+    assert_type(Column(Numeric), "Column[Numeric, None]")
 
 
 def test_value() -> None:
