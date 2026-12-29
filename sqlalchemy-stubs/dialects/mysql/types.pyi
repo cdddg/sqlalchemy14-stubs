@@ -1,10 +1,21 @@
+from decimal import Decimal
 from typing import Any
+from typing import Generic
 from typing import Optional
+from typing import overload
+from typing import Type
+from typing import TypeVar
+from typing import Union
+
+from typing_extensions import Literal
 
 from ... import exc as exc
 from ...sql import sqltypes as sqltypes
 from ...sql import type_api as type_api
 from ... import util as util
+
+_NU = TypeVar("_NU", bound=sqltypes.Numeric)
+_NV = TypeVar("_NV", bound=Union[float, Decimal])
 
 class _NumericType:
     unsigned: Any = ...
@@ -49,7 +60,9 @@ class _StringType(sqltypes.String):
 class _MatchType(sqltypes.Float, sqltypes.MatchType):
     def __init__(self, **kw: Any) -> None: ...
 
-class NUMERIC(_NumericType, sqltypes.NUMERIC):
+# Only for the stubs.  When __init__ and __new__ are in the same class, mypy uses
+# __init__ and does not see asdecimal=False.
+class _DecimalType(_NumericType):
     def __init__(
         self,
         precision: Optional[Any] = ...,
@@ -58,14 +71,81 @@ class NUMERIC(_NumericType, sqltypes.NUMERIC):
         **kw: Any,
     ) -> None: ...
 
-class DECIMAL(_NumericType, sqltypes.DECIMAL):
-    def __init__(
-        self,
+class NUMERIC(_DecimalType, sqltypes.NUMERIC):
+    @overload
+    def __new__(
+        cls: Type[_NU],
+        precision: Optional[Any] = ...,
+        scale: Optional[Any] = ...,
+        asdecimal: Literal[True] = ...,
+        **kw: Any,
+    ) -> _NU: ...
+    @overload
+    def __new__(
+        cls,
+        precision: Optional[Any] = ...,
+        scale: Optional[Any] = ...,
+        *,
+        asdecimal: Literal[False],
+        **kw: Any,
+    ) -> _NUMERICValue[float]: ...
+    @overload
+    def __new__(
+        cls,
+        precision: Optional[Any],
+        scale: Optional[Any],
+        asdecimal: Literal[False],
+        **kw: Any,
+    ) -> _NUMERICValue[float]: ...
+    @overload
+    def __new__(
+        cls,
         precision: Optional[Any] = ...,
         scale: Optional[Any] = ...,
         asdecimal: bool = ...,
         **kw: Any,
-    ) -> None: ...
+    ) -> _NUMERICValue[Union[float, Decimal]]: ...
+
+class _NUMERICValue(NUMERIC, Generic[_NV]):
+    def _typing_value(self) -> _NV: ...  # type: ignore[override]
+
+class DECIMAL(_DecimalType, sqltypes.DECIMAL):
+    @overload
+    def __new__(
+        cls: Type[_NU],
+        precision: Optional[Any] = ...,
+        scale: Optional[Any] = ...,
+        asdecimal: Literal[True] = ...,
+        **kw: Any,
+    ) -> _NU: ...
+    @overload
+    def __new__(
+        cls,
+        precision: Optional[Any] = ...,
+        scale: Optional[Any] = ...,
+        *,
+        asdecimal: Literal[False],
+        **kw: Any,
+    ) -> _DECIMALValue[float]: ...
+    @overload
+    def __new__(
+        cls,
+        precision: Optional[Any],
+        scale: Optional[Any],
+        asdecimal: Literal[False],
+        **kw: Any,
+    ) -> _DECIMALValue[float]: ...
+    @overload
+    def __new__(
+        cls,
+        precision: Optional[Any] = ...,
+        scale: Optional[Any] = ...,
+        asdecimal: bool = ...,
+        **kw: Any,
+    ) -> _DECIMALValue[Union[float, Decimal]]: ...
+
+class _DECIMALValue(DECIMAL, Generic[_NV]):
+    def _typing_value(self) -> _NV: ...  # type: ignore[override]
 
 class DOUBLE(_FloatType):
     def __init__(
