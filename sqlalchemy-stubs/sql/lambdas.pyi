@@ -6,6 +6,7 @@ from typing import Type
 
 from . import elements
 from . import roles
+from .base import Executable
 from .base import Options
 from .operators import ColumnOperators
 
@@ -53,7 +54,15 @@ class DeferredLambdaElement(LambdaElement):
         lambda_args: Any = ...,
     ) -> None: ...
 
-class StatementLambdaElement(roles.AllowsLambdaRole, LambdaElement):
+# At runtime these are not a subclass of Executable, but execute() accepts them.
+# StatementLambdaElement is one in SQLAlchemy 2.0.  options() and
+# execution_options() are the methods of the statement in the lambda, and they
+# return that statement.
+class StatementLambdaElement(
+    roles.AllowsLambdaRole, LambdaElement, Executable
+):
+    def options(self, *options: Any) -> Any: ...
+    def execution_options(self, **kw: Any) -> Any: ...
     def __add__(self, other: Any) -> LinkedLambdaElement: ...
     def add_criteria(
         self,
@@ -65,7 +74,11 @@ class StatementLambdaElement(roles.AllowsLambdaRole, LambdaElement):
     ) -> LinkedLambdaElement: ...
     def spoil(self) -> NullLambdaStatement: ...
 
-class NullLambdaStatement(roles.AllowsLambdaRole, elements.ClauseElement):
+class NullLambdaStatement(
+    roles.AllowsLambdaRole, elements.ClauseElement, Executable
+):
+    def options(self, *options: Any) -> Any: ...
+    def execution_options(self, **kw: Any) -> Any: ...
     __visit_name__: str = ...
     def __init__(self, statement: Any) -> None: ...
     def __getattr__(self, key: Any) -> Any: ...
