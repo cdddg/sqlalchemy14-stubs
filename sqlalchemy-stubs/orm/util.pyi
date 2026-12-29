@@ -3,10 +3,10 @@ from typing import Any
 from typing import Optional
 from typing import overload
 from typing import Type
-from typing import TypeVar
 from typing import Union
 
 from typing_extensions import Literal
+from typing_extensions import TypeVar
 
 from . import attributes as attributes
 from .base import attribute_str as attribute_str
@@ -41,10 +41,12 @@ from ..sql import util as sql_util
 from ..sql import visitors as visitors
 from ..sql.annotation import SupportsCloneAnnotations as SupportsCloneAnnotations
 from ..sql.base import ColumnCollection as ColumnCollection
+from ..sql.selectable import AliasedReturnsRows
 from ..sql.selectable import FromClause
 # fmt: on
 
-_O = TypeVar("_O")
+# the default is for a variable whose type is only "type"
+_O = TypeVar("_O", default=Any)
 
 all_cascades: Any
 
@@ -164,6 +166,14 @@ def aliased(
     element: FromClause,
     alias: None = ...,
     name: Optional[str] = ...,
+    flat: Literal[False] = ...,
+    adapt_on_names: Literal[False] = ...,
+) -> AliasedReturnsRows: ...
+@overload
+def aliased(
+    element: FromClause,
+    alias: None = ...,
+    name: Optional[str] = ...,
     flat: bool = ...,
     adapt_on_names: Literal[False] = ...,
 ) -> FromClause: ...
@@ -171,7 +181,7 @@ def aliased(
 # the class of a mapper is not known
 @overload
 def aliased(
-    element: Union[Mapper, AliasedInsp],
+    element: Union[Mapper, AliasedInsp, type],
     alias: Optional[FromClause] = ...,
     name: Optional[str] = ...,
     flat: bool = ...,

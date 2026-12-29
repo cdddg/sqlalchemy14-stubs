@@ -48,7 +48,7 @@ from ..engine import Connection
 from ..engine import Engine
 from ..util import langhelpers
 
-_T = TypeVar("_T")
+_T = TypeVar("_T", default=Any)
 # The type of the first column.  Only this is known, because a Row has no type
 # for each of its columns.
 _First_co = TypeVar("_First_co", covariant=True, default=Any)
@@ -216,6 +216,7 @@ class NoInit:
     def __init__(self, *arg: Any, **kw: Any) -> None: ...
 
 class AliasedReturnsRows(NoInit, FromClause):
+    name: str = ...
     named_with_column: bool = ...
     @property
     def description(self) -> util.text_type: ...
