@@ -39,11 +39,10 @@ from .hstore import HSTORE as HSTORE
 from .hstore import hstore as hstore
 from .json import JSON as JSON
 from .json import JSONB as JSONB
+from .psycopg2 import dialect as dialect
 from .ranges import DATERANGE as DATERANGE
 from .ranges import INT4RANGE as INT4RANGE
 from .ranges import INT8RANGE as INT8RANGE
 from .ranges import NUMRANGE as NUMRANGE
 from .ranges import TSRANGE as TSRANGE
 from .ranges import TSTZRANGE as TSTZRANGE
-
-dialect: Any
