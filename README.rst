@@ -1,49 +1,83 @@
-===========================
-SQLAlchemy 2 Stubs (Legacy)
-===========================
+====================
+SQLAlchemy 1.4 Stubs
+====================
 
-These are interim PEP-484 typing stubs for the
-`SQLAlchemy <https://www.sqlalchemy.org>`_ **1.4 release series only**. They
-are released concurrently along with a
-`Mypy extension <https://docs.sqlalchemy.org/en/14/orm/extensions/mypy.html>`_
-which is designed to work with these stubs, which assists primarily in the area
-of ORM mappings.
+PEP 484 typing stubs for `SQLAlchemy <https://www.sqlalchemy.org>`_ **1.4
+only**.  They work with mypy, pyright and Pyrefly.
 
-The stubs replace the use of the "sqlalchemy-stubs" package published by
-Dropbox. Differences include that these stubs are generated against 1.4's API
-as well as some adjustments to the use of generics. The sqlalchemy2-stubs stubs
-package **will not work with SQLAlchemy 2.0, and will need to be explicitly /
-manually uninstalled when upgrading to SQLAlchemy 2.0**.
+This is a fork of `sqlalchemy2-stubs
+<https://github.com/sqlalchemy/sqlalchemy2-stubs>`_ by Mike Bayer and the
+SQLAlchemy authors.  It starts from the release 0.0.2a38 (commit ``1ceec9e``)
+and is for applications which still use SQLAlchemy 1.4.  It is not a project of
+the SQLAlchemy authors, please report problems with these stubs `here
+<https://github.com/cdddg/sqlalchemy14-stubs/issues>`_.
 
-This project should be considered **alpha level** and is not as mature
-as the Dropbox stubs for the initial release.
+This project should be considered **alpha level**.
 
-See the Mypy plugin documentation at https://docs.sqlalchemy.org/en/14/orm/extensions/mypy.html
-for an overview of how to use PEP-484 annotations with ORM mapped classes.
+Installation
+------------
 
-mypy 1.9 or newer is required.  The Mypy plugin of SQLAlchemy 1.4 does not work
-with mypy 1.14 and newer.
+The package is not on PyPI::
 
-For SQLAlchemy 2.0, when released, **the sqlalchemy2-stubs project is not
-compatible**.  SQLAlchemy 2.0 will be / is fully pep-484 typed inline and
-will not be compatible with any stubs.  There unfortunately appears to be no
-standard approach in Python for the problem of a library that upgrades to
-include typing annotations inline, as typing tools will still consider
-any installed stubs to take precedence.  Therefore **sqlalchemy2-stubs
-will need to be manually uninstalled when upgrading to SQLAlchemy 2.0**.
+    pip uninstall sqlalchemy2-stubs sqlalchemy-stubs
+    pip install git+https://github.com/cdddg/sqlalchemy14-stubs
 
+**Do not install it together with sqlalchemy2-stubs or sqlalchemy-stubs.** All
+of them write to the same directory ``sqlalchemy-stubs``, so the files of one
+package replace the files of the other, and removing one breaks the other.
 
-Code of Conduct
----------------
+``sqlalchemy[mypy]`` installs ``sqlalchemy2-stubs``.  Install ``sqlalchemy`` and
+``mypy`` without this extra instead.
 
-Above all, SQLAlchemy places great emphasis on polite, thoughtful, and
-constructive communication between users and developers.
-Please see our current Code of Conduct at
-`Code of Conduct <http://www.sqlalchemy.org/codeofconduct.html>`_.
+Supported versions
+------------------
+
+* SQLAlchemy 1.4
+* Python 3.8 or newer
+* mypy 1.9 or newer
+* the `mypy plugin of SQLAlchemy 1.4
+  <https://docs.sqlalchemy.org/en/14/orm/extensions/mypy.html>`_, which does not
+  work with mypy 1.14 and newer; the stubs do not need it
+
+Differences from sqlalchemy2-stubs
+----------------------------------
+
+The biggest one is that the attribute of an instance has the type of its value,
+without the mypy plugin and without an annotation::
+
+    class User(Base):
+        __tablename__ = "user"
+        id = Column(Integer, primary_key=True)
+        name = Column(String)
+
+    User.name    # Column, for SQL expressions
+    user.id      # int
+    user.name    # Optional[str], because the column is nullable
+
+* ``relationship()``, ``column_property()``, ``synonym()`` and ``composite()`` do
+  not need an annotation.  The value is ``Any`` then.  With an annotation it is
+  the type of the annotation::
+
+      children: "RelationshipProperty[List[Child]]" = relationship("Child")
+
+* ``declared_attr``, ``hybrid_property`` and ``hybrid_method`` use the types of
+  the function.
+* ``execute()`` of a session returns a ``CursorResult`` with a ``rowcount`` for
+  INSERT, UPDATE and DELETE.
+* The functions of ``func`` which SQLAlchemy knows have a return type.
+* ``Table()``, ``run_sync()`` and ``insert()`` of the dialects check their
+  arguments.
+* Modules, names and arguments which were missing have been added.
+
+SQLAlchemy 2.0
+--------------
+
+SQLAlchemy 2.0 contains its own types and is **not compatible with any stubs**.
+Type checkers prefer installed stubs, so this package has to be uninstalled when
+upgrading to SQLAlchemy 2.0.
 
 License
 -------
 
-SQLAlchemy is distributed under the `MIT license
+SQLAlchemy and these stubs are distributed under the `MIT license
 <http://www.opensource.org/licenses/mit-license.php>`_.
-
