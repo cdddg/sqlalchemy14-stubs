@@ -25,6 +25,7 @@ from .path_registry import PathRegistry
 from .query import Query
 from .state import InstanceState
 from .. import util
+from .._typing import _MappedValue
 from .._typing import TypingExecuteOptions as _ExecuteOptions
 from .._typing import TypingExecuteParams as _ExecuteParams
 from ..engine import Connection
@@ -433,6 +434,15 @@ class _SessionTypingCommon(
         load: bool = ...,
         options: Optional[Sequence[Any]] = ...,
     ) -> _M: ...
+    # _MappedValue is first.  Mapped has a base class that is Any, so mypy
+    # accepts it for Type as well.
+    @overload
+    def query(
+        self, __entity: _MappedValue[Any], **kwargs: Any
+    ) -> Query[Any]: ...
+    @overload
+    def query(self, __entity: Type[_M], **kwargs: Any) -> Query[_M]: ...
+    @overload
     def query(self, *entities: Any, **kwargs: Any) -> Query[Any]: ...
     def refresh(
         self,
