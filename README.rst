@@ -7,9 +7,8 @@ only**.  They work with mypy, pyright and Pyrefly.
 
 This is a fork of `sqlalchemy2-stubs
 <https://github.com/sqlalchemy/sqlalchemy2-stubs>`_ by Mike Bayer and the
-SQLAlchemy authors.  It starts from the release 0.0.2a38 (commit ``1ceec9e``)
-and is for applications which still use SQLAlchemy 1.4.  It is not a project of
-the SQLAlchemy authors, please report problems with these stubs `here
+SQLAlchemy authors, for applications which still use SQLAlchemy 1.4.  It is not
+a project of the SQLAlchemy authors, please report problems `here
 <https://github.com/cdddg/sqlalchemy14-stubs/issues>`_.
 
 This project should be considered **beta level**.
@@ -22,12 +21,9 @@ The package is not on PyPI::
     pip uninstall sqlalchemy2-stubs sqlalchemy-stubs
     pip install git+https://github.com/cdddg/sqlalchemy14-stubs
 
-**Do not install it together with sqlalchemy2-stubs or sqlalchemy-stubs.** All
-of them write to the same directory ``sqlalchemy-stubs``, so the files of one
-package replace the files of the other, and removing one breaks the other.
-
-``sqlalchemy[mypy]`` installs ``sqlalchemy2-stubs``.  Install ``sqlalchemy`` and
-``mypy`` without this extra instead.
+**Do not install it together with sqlalchemy2-stubs or sqlalchemy-stubs**, all of
+them write to the same directory.  ``sqlalchemy[mypy]`` installs
+``sqlalchemy2-stubs``, so do not use this extra.
 
 Supported versions
 ------------------
@@ -37,13 +33,16 @@ Supported versions
 * mypy 1.9 or newer
 * the `mypy plugin of SQLAlchemy 1.4
   <https://docs.sqlalchemy.org/en/14/orm/extensions/mypy.html>`_, which does not
-  work with mypy 1.14 and newer; the stubs do not need it
+  work with mypy 1.14 and newer; the stubs do not need it, and with the plugin
+  every value is ``Optional``
 
 Differences from sqlalchemy2-stubs
 ----------------------------------
 
 The biggest one is that the attribute of an instance has the type of its value,
 without the mypy plugin and without an annotation::
+
+    Base: Any = declarative_base()  # mypy needs the annotation
 
     class User(Base):
         __tablename__ = "user"
@@ -67,7 +66,6 @@ without the mypy plugin and without an annotation::
 * The functions of ``func`` which SQLAlchemy knows have a return type.
 * ``Table()``, ``run_sync()`` and ``insert()`` of the dialects check their
   arguments.
-* Modules, names and arguments which were missing have been added.
 
 SQLAlchemy 2.0
 --------------
@@ -79,5 +77,4 @@ upgrading to SQLAlchemy 2.0.
 License
 -------
 
-SQLAlchemy and these stubs are distributed under the `MIT license
-<http://www.opensource.org/licenses/mit-license.php>`_.
+MIT, see ``LICENSE``.
