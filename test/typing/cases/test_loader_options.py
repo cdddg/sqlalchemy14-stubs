@@ -33,7 +33,6 @@ from sqlalchemy.orm import subqueryload
 from sqlalchemy.orm import undefer
 from sqlalchemy.orm import undefer_group
 from sqlalchemy.orm import with_parent
-from sqlalchemy.orm.strategy_options import _UnboundLoad
 from sqlalchemy.pool import StaticPool
 from typing_extensions import assert_type
 
@@ -65,24 +64,22 @@ def new_session() -> Session:
 
 
 def test_functions() -> None:
-    assert_type(joinedload(User.children, innerjoin=True), _UnboundLoad)
-    assert_type(subqueryload(User.children), _UnboundLoad)
-    assert_type(selectinload(User.children), _UnboundLoad)
-    assert_type(lazyload(User.children), _UnboundLoad)
-    assert_type(immediateload(User.children), _UnboundLoad)
-    assert_type(noload(User.children), _UnboundLoad)
-    assert_type(raiseload(User.children, sql_only=True), _UnboundLoad)
-    assert_type(defaultload(User.children), _UnboundLoad)
-    assert_type(contains_eager(User.children), _UnboundLoad)
-    assert_type(load_only(User.id, User.name), _UnboundLoad)
-    assert_type(defer(User.name, raiseload=True), _UnboundLoad)
-    assert_type(undefer(User.name), _UnboundLoad)
-    assert_type(undefer_group("a"), _UnboundLoad)
-    assert_type(
-        joinedload(User.children).joinedload(User.children), _UnboundLoad
-    )
-    assert_type(joinedload(User.children).load_only(User.id), _UnboundLoad)
-    assert_type(defaultload(User.children).defer(User.name), _UnboundLoad)
+    assert_type(joinedload(User.children, innerjoin=True), Load)
+    assert_type(subqueryload(User.children), Load)
+    assert_type(selectinload(User.children), Load)
+    assert_type(lazyload(User.children), Load)
+    assert_type(immediateload(User.children), Load)
+    assert_type(noload(User.children), Load)
+    assert_type(raiseload(User.children, sql_only=True), Load)
+    assert_type(defaultload(User.children), Load)
+    assert_type(contains_eager(User.children), Load)
+    assert_type(load_only(User.id, User.name), Load)
+    assert_type(defer(User.name, raiseload=True), Load)
+    assert_type(undefer(User.name), Load)
+    assert_type(undefer_group("a"), Load)
+    assert_type(joinedload(User.children).joinedload(User.children), Load)
+    assert_type(joinedload(User.children).load_only(User.id), Load)
+    assert_type(defaultload(User.children).defer(User.name), Load)
 
 
 def test_load() -> None:
@@ -101,6 +98,18 @@ def test_load() -> None:
     assert_type(load.defer(User.name), Load)
     assert_type(load.undefer(User.name), Load)
     assert_type(load.undefer_group("a"), Load)
+
+
+def test_list() -> None:
+    def with_default(options: List[Load]) -> List[Load]:
+        result = [load_only(User.name)]
+        result.extend(options)
+        result.append(Load(User).selectinload(User.children))
+        return result
+
+    options = with_default([joinedload(User.children)])
+    assert len(options) == 3
+    assert all(isinstance(option, Load) for option in options)
 
 
 def test_result() -> None:

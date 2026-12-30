@@ -80,6 +80,38 @@ class Derived(Base):
     __tablename__ = "derived"
 
 
+class SingleTableMixin:
+    @declared_attr.cascading
+    def id(cls) -> "Optional[Column[Integer, Never]]":
+        # a class without its own table has no column
+        if has_inherited_table(cls):
+            return None
+        return Column(Integer, primary_key=True)
+
+    @declared_attr
+    def __tablename__(cls) -> Optional[str]:
+        return None if has_inherited_table(cls) else "animal"
+
+    @declared_attr  # E[mypy-plugin]
+    def note(cls) -> "Optional[Column[String, None]]":
+        return None if has_inherited_table(cls) else Column(String)
+
+    @declared_attr
+    def __table_args__(cls) -> None:
+        return None
+
+
+@reg.mapped
+class Animal(SingleTableMixin):
+    kind = Column(String, nullable=False)
+    __mapper_args__ = {"polymorphic_on": kind, "polymorphic_identity": "a"}
+
+
+@reg.mapped
+class Dog(Animal):
+    __mapper_args__ = {"polymorphic_identity": "dog"}
+
+
 def test_types() -> None:
     assert_type(Item.__tablename__, str)  # E[mypy-plugin]
     assert Item.__tablename__ == "item"
@@ -135,7 +167,29 @@ def test_cascading() -> None:
     assert Base().id is None
 
 
+def test_no_column() -> None:
+    def check(dog: Dog) -> None:
+        assert_type(dog.id, int)
+        assert dog.id + 1 == 2
+        assert_type(dog.note, Optional[str])  # E[mypy-plugin]
+        assert_type(dog.__tablename__, Optional[str])  # E[mypy-plugin]
+        assert_type(dog.__table_args__, None)  # E[mypy-plugin]
+
+    dog = Dog()
+    dog.id = 1
+    check(dog)
+    assert "animal.id = :id_1" in str(select(Dog.note).where(Dog.id == 1))
+
+
 if TYPE_CHECKING:
+    Dog().id.upper()  # E
+
+    class NoArguments:
+        @declared_attr.cascading
+        def __table_args__(cls) -> None: ...
+
+    assert_type(NoArguments().__table_args__, None)
+    Dog().note.upper()  # E[mypy,pyright,pyrefly]
 
     class NotAnnotated:
         @declared_attr
