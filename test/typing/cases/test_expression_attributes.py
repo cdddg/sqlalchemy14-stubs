@@ -25,6 +25,7 @@ from sqlalchemy.sql import operators
 from sqlalchemy.sql import quoted_name
 from sqlalchemy.sql.elements import BinaryExpression
 from sqlalchemy.sql.elements import BindParameter
+from sqlalchemy.sql.elements import BooleanClauseList
 from sqlalchemy.sql.elements import ClauseList
 from sqlalchemy.sql.elements import Extract
 from sqlalchemy.sql.elements import Label
@@ -66,6 +67,7 @@ def test_unary_expression() -> None:
 
 def test_clause_list() -> None:
     both = and_(ID == 1, NAME == "a")
+    assert isinstance(both, BooleanClauseList)
     assert_type(both.clauses, "List[Any]")
     assert_type(both.operator, "Callable[..., Any]")
     assert_type(both.group, bool)
@@ -174,6 +176,6 @@ if TYPE_CHECKING:
     key: int = bindparam("a").key  # E
     wrong_type: "BindParameter[String]" = bindparam("a", type_=Integer)  # E
     text("a").text.uper()  # E
-    clauses: str = and_(ID == 1).clauses  # E
+    clauses: str = BooleanClauseList().clauses  # E
     # can be None
     func.sum(ID).over().order_by.clauses  # E
