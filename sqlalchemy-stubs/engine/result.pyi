@@ -9,16 +9,22 @@ from typing import Mapping
 from typing import Optional
 from typing import overload
 from typing import Tuple
+from typing import Union
 
 from typing_extensions import TypeVar
 
 from .row import Row as Row
 from ..sql.base import InPlaceGenerative
+from ..sql.operators import ColumnOperators
 from ..util import collections_abc
 
 # The type of the first column.  Only this is known, because a Row has no type
 # for each of its columns.
 _First_co = TypeVar("_First_co", covariant=True, default=Any)
+# the position, the name or the column
+_KeyIndex = Union[int, str, ColumnOperators[Any]]
+TypingKeyIndex = _KeyIndex
+
 _TResult = TypeVar("_TResult", bound=Result)
 _TFilterResult = TypeVar("_TFilterResult", bound=FilterResult)
 _TScalarResult = TypeVar("_TScalarResult", bound=ScalarResult)
@@ -72,7 +78,7 @@ class Result(_WithKeys, ResultInternal, Generic[_First_co]):
     @overload
     def scalars(self) -> ScalarResult[_First_co]: ...
     @overload
-    def scalars(self, index: int) -> ScalarResult: ...
+    def scalars(self, index: _KeyIndex) -> ScalarResult: ...
     def mappings(self) -> MappingResult: ...
     def __iter__(self) -> Iterator[Row]: ...
     def __next__(self) -> Row: ...

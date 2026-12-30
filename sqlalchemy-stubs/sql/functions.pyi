@@ -40,6 +40,7 @@ from .._typing import _HasPythonValue
 _T = TypeVar("_T")
 _T_co = TypeVar("_T_co", covariant=True)
 _TE = TypeVar("_TE", bound=type_api.TypeEngine[Any])
+_TE2 = TypeVar("_TE2", bound=type_api.TypeEngine[Any])
 _FE = TypeVar("_FE", bound=FunctionElement[Any])
 
 _OverByType = Union[ClauseElement, str, roles.OrderByRole]
@@ -60,8 +61,8 @@ class FunctionElement(  # type: ignore[misc]
     ) -> ScalarFunctionColumn[sqltypes.NullType]: ...
     @overload
     def scalar_table_valued(
-        self, name: Any, type_: Union[_TE, Type[_TE]]
-    ) -> ScalarFunctionColumn[_TE]: ...
+        self, name: Any, type_: Union[_TE2, Type[_TE2]]
+    ) -> ScalarFunctionColumn[_TE2]: ...
     def table_valued(self, *expr: Any, **kw: Any) -> TableValuedAlias: ...  # type: ignore[override]
     def column_valued(
         self, name: Optional[Any] = ..., joins_implicitly: bool = False
@@ -92,7 +93,9 @@ class FunctionElement(  # type: ignore[misc]
     def within_group_type(
         self, within_group: Any
     ) -> Optional[type_api.TypeEngine[Any]]: ...
-    def alias(self, name: Optional[Any] = ...) -> TableValuedAlias: ...  # type: ignore[override]
+    def alias(  # type: ignore[override]
+        self, name: Optional[Any] = ..., joins_implicitly: bool = ...
+    ) -> TableValuedAlias: ...
     def select(self) -> Select: ...  # type: ignore[override]
     def scalar(self) -> Any: ...  # type: ignore[override]
     def execute(self) -> Any: ...  # type: ignore[override]
@@ -227,7 +230,8 @@ class GenericFunction(Function[_TE], metaclass=_GenericMeta):
     inherit_cache: bool = ...
     packagenames: Any = ...
     clause_expr: Any = ...
-    type: _TypeDescriptor[sqltypes.NullType] = ...
+    # a subclass has a value: type = DateTime()
+    type: _TE = ...  # type: ignore[assignment]
     @overload
     def __init__(
         self: GenericFunction[sqltypes.NullType],
@@ -238,6 +242,11 @@ class GenericFunction(Function[_TE], metaclass=_GenericMeta):
     @overload
     def __init__(
         self, *args: Any, type_: Union[_TE, Type[_TE]], **kwargs: Any
+    ) -> None: ...
+    # a subclass with its own type: class as_utc(GenericFunction[DateTime])
+    @overload
+    def __init__(
+        self, *args: Any, type_: None = ..., **kwargs: Any
     ) -> None: ...
 
 class next_value(GenericFunction[_TE]):

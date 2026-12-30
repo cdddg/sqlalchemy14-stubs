@@ -18,6 +18,7 @@ from .interfaces import ExecutionContext
 from .result import ScalarResult
 from .url import URL
 from .. import log
+from .._typing import TypingDriverParams as _DriverParams
 from .._typing import TypingExecuteOptions as _ExecuteOptions
 from .._typing import TypingExecuteParams as _ExecuteParams
 from ..exc import StatementError
@@ -95,7 +96,7 @@ class Connection(_ConnectionTypingCommon, Connectable):
     def exec_driver_sql(
         self,
         statement: str,
-        parameters: Optional[_ExecuteParams] = ...,
+        parameters: Optional[_DriverParams] = ...,
         execution_options: Optional[_ExecuteOptions] = ...,
     ) -> CursorResult: ...
     def transaction(
