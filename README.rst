@@ -52,8 +52,9 @@ because ``Base`` is ``Any``::
     disallow_subclassing_any = False
 
 * Write ``Base: Any = declarative_base()``, mypy needs the annotation.
-* Remove the SQLAlchemy plugin.  Also remove annotations like ``id: int`` or
-  ``id: Mapped[int]`` from columns, they are errors without it.
+* Remove the SQLAlchemy plugin from the configuration.
+* Remove annotations like ``id: int`` or ``id: Mapped[int]`` from columns.  They are
+  errors without the plugin.
 * Do not install ``sqlalchemy[mypy]``, it brings ``sqlalchemy2-stubs`` back.
 
 Help and license
