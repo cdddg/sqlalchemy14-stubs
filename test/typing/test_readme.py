@@ -136,3 +136,41 @@ with Session(engine) as session:
     assert user.posts[0].user_id == 1
 """
     subprocess.run([sys.executable, "-c", models() + code], check=True)
+
+
+def as_declarative_models(base: str) -> str:
+    lines = [
+        IMPORTS.replace("import Any,", "import Any, TYPE_CHECKING,"),
+        "from sqlalchemy import MetaData, Table, create_engine",
+        "from sqlalchemy.orm import as_declarative",
+        base,
+        "class User(Base):",
+        "    __tablename__ = 'user'",
+        "    id = Column(Integer, primary_key=True)",
+        "    name = Column(String)",
+        "user = User(name='a')",
+        "table_name: str = User.__table__.name",
+        "Base.metadata.create_all(create_engine('sqlite://'))",
+        "assert (user.name, table_name) == ('a', 'user')",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+@pytest.mark.parametrize("checker", ["mypy", "pyright", "pyrefly"])
+def test_as_declarative(
+    checker: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(checkers, "CASES", tmp_path)
+    source = as_declarative_models(block("@as_declarative()"))
+    assert errors_of(checker, source, tmp_path) == []
+    typo = source + "user.nmae\n"
+    [error] = errors_of(checker, typo, tmp_path)
+    assert "nmae" in error
+    # the reason for the example
+    source = as_declarative_models("@as_declarative()\nclass Base: ...")
+    assert any("name" in text for text in errors_of(checker, source, tmp_path))
+
+
+def test_as_declarative_runs() -> None:
+    code = as_declarative_models(block("@as_declarative()"))
+    subprocess.run([sys.executable, "-c", code], check=True)

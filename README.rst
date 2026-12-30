@@ -28,6 +28,16 @@ Without the plugin               sqlalchemy2-stubs    sqlalchemy14-stubs
 * Write the type of a relationship like above, or its value is ``Any``.
 * Write the type of a column also when it has a ``ForeignKey``, like
   ``Column(Integer, ForeignKey("user.id"))``.
+* With ``@as_declarative``, declare ``__init__()`` in ``Base``.  Without it,
+  ``User(name="a")`` is an error::
+
+    @as_declarative()
+    class Base:
+        if TYPE_CHECKING:
+            metadata: MetaData
+            __table__: Table
+
+            def __init__(self, **kwargs: Any) -> None: ...
 
 Installation
 ------------
