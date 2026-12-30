@@ -1,6 +1,8 @@
 """Every method of select() and of the sets of selects."""
 
 from typing import Any
+from typing import Dict
+from typing import List
 from typing import Optional
 from typing import TYPE_CHECKING
 
@@ -116,7 +118,7 @@ def test_columns() -> None:
     assert_type(
         STMT.exported_columns, "ImmutableColumnCollection[ColumnElement[Any]]"
     )
-    assert_type(STMT.column_descriptions, Any)
+    assert_type(STMT.column_descriptions, "List[Dict[str, Any]]")
     assert len(STMT.with_only_columns(user.c.id).selected_columns) == 1
     assert len(STMT.add_columns(user.c.id).selected_columns) == 3
     assert "name" in STMT.selected_columns

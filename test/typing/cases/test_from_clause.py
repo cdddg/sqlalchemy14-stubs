@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 from typing import Union
 
 from sqlalchemy import bindparam
+from sqlalchemy import Boolean
 from sqlalchemy import Column
 from sqlalchemy import column
 from sqlalchemy import create_engine
@@ -117,7 +118,7 @@ def test_join() -> None:
     assert_type(join, Join)
     assert_type(join.left, Any)
     assert_type(join.right, Any)
-    assert_type(join.onclause, Any)
+    assert_type(join.onclause, "ColumnElement[Boolean]")
     assert_type(join.isouter, bool)
     assert_type(join.select(), "Select[Any]")
     assert_type(join.alias(), "Union[Subquery, Join]")

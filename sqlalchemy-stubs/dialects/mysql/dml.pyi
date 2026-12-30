@@ -5,6 +5,7 @@ from ... import util as util
 from ...sql.base import ImmutableColumnCollection
 from ...sql.dml import Insert as StandardInsert
 from ...sql.elements import ClauseElement
+from ...sql.selectable import Alias
 
 _I = TypeVar("_I", bound=Insert)
 
@@ -13,7 +14,7 @@ class Insert(StandardInsert):
     @property
     def inserted(self) -> ImmutableColumnCollection[Any]: ...
     @util.memoized_property
-    def inserted_alias(self): ...
+    def inserted_alias(self) -> Alias: ...
     def on_duplicate_key_update(self: _I, *args: Any, **kw: Any) -> _I: ...
 
 insert = Insert

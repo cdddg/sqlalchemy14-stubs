@@ -90,7 +90,7 @@ def test_metadata() -> None:
 
 
 def test_table() -> None:
-    assert_type(user.name, Any)
+    assert_type(user.name, str)
     assert_type(user.key, str)
     assert_type(user.fullname, str)
     assert_type(user.schema, "Optional[str]")

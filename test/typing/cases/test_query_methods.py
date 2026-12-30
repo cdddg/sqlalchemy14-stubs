@@ -2,7 +2,6 @@
 
 from typing import Any
 from typing import List
-from typing import Mapping
 from typing import Optional
 from typing import Tuple
 from typing import TYPE_CHECKING
@@ -35,6 +34,7 @@ from sqlalchemy.sql.elements import Label
 from sqlalchemy.sql.selectable import CTE
 from sqlalchemy.sql.selectable import Exists
 from sqlalchemy.sql.selectable import ScalarSelect
+from sqlalchemy.util import immutabledict
 from typing_extensions import assert_type
 
 reg: registry = registry()
@@ -112,7 +112,8 @@ def test_options() -> None:
     query: "Query[User]" = session.query(User)
     assert_type(query.options(joinedload(User.children)), "Query[User]")
     assert_type(query.execution_options(a=1), "Query[User]")
-    assert_type(query.get_execution_options(), "Mapping[Any, Any]")
+    options = query.get_execution_options()
+    assert_type(options, "immutabledict[str, Any]")
     assert_type(query.yield_per(1), "Query[User]")
     assert_type(query.populate_existing(), "Query[User]")
     assert_type(query.autoflush(False), "Query[User]")

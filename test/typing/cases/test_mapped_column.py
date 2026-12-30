@@ -15,6 +15,7 @@ from typing import Dict
 from typing import List
 from typing import Optional
 from typing import TYPE_CHECKING
+from typing import Union
 
 from sqlalchemy import ARRAY
 from sqlalchemy import Boolean
@@ -243,9 +244,8 @@ def test_column_in_an_attribute() -> None:
     assert_type(Holder(column).column, "Column[Integer]")
     fk = ForeignKey("b.id")
     Table("c", MetaData(), Column("b_id", fk))
-    assert fk.parent is not None
     # mypy also calls __get__() for an annotated attribute or a property
-    assert_type(fk.parent, "Column[Any]")  # E[mypy,mypy-plugin]
+    assert_type(fk.parent, "Union[Column[Any], Any]")  # E[mypy,mypy-plugin]
     assert fk.parent.name == "b_id"
 
 
