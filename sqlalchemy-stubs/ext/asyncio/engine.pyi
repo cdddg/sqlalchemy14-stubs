@@ -14,6 +14,7 @@ from .base import ProxyComparable
 from .base import StartableContext
 from .result import AsyncResult
 from .result import AsyncScalarResult
+from ..._typing import TypingDriverParams as _DriverParams
 from ..._typing import TypingExecuteOptions as _ExecuteOptions
 from ..._typing import TypingExecuteParams as _ExecuteParams
 from ...engine import CursorResult
@@ -90,7 +91,7 @@ class AsyncConnection(
     async def exec_driver_sql(
         self,
         statement: str,
-        parameters: Optional[_ExecuteParams] = ...,
+        parameters: Optional[_DriverParams] = ...,
         execution_options: Optional[_ExecuteOptions] = ...,
     ) -> Result: ...
     async def stream(

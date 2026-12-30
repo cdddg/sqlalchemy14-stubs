@@ -125,7 +125,9 @@ class DefaultDialect(interfaces.Dialect):
     def get_default_isolation_level(
         self, dbapi_conn: interfaces.TypingDBAPIConnection
     ) -> Any: ...
-    def type_descriptor(self, typeobj: Type[TypeEngine[Any]]) -> Any: ...  # type: ignore[override]
+    def type_descriptor(  # type: ignore[override]
+        self, typeobj: Union[TypeEngine[Any], Type[TypeEngine[Any]]]
+    ) -> Any: ...
     def has_index(
         self,
         connection: base.Connection,

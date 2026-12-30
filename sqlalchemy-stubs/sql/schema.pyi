@@ -5,6 +5,7 @@ from typing import Generic
 from typing import Iterable
 from typing import Iterator
 from typing import List
+from typing import Mapping
 from typing import MutableMapping
 from typing import Optional
 from typing import overload
@@ -39,6 +40,7 @@ from .selectable import TableClause
 from .. import util
 from ..engine import Connection
 from ..engine import Engine
+from ..engine.mock import MockConnection
 from ..engine.reflection import Inspector
 from ..util import langhelpers
 
@@ -62,6 +64,9 @@ _CC = TypeVar("_CC", bound=CheckConstraint)
 _IDX = TypeVar("_IDX", bound=Index)
 _CP = TypeVar("_CP", bound=Computed)
 _ID = TypeVar("_ID", bound=Identity)
+
+# create_all(create_mock_engine(...)) writes the DDL and has no database
+_DDLBind = Union[Engine, Connection, MockConnection]
 
 _ServerDefaultType = Union[FetchedValue, str, TextClause, ColumnElement]
 
@@ -124,12 +129,12 @@ class Table(DialectKWArgs, SchemaItem, TableClause):
     ) -> bool: ...
     def create(
         self,
-        bind: Optional[Union[Engine, Connection]] = ...,
+        bind: Optional[_DDLBind] = ...,
         checkfirst: bool = ...,
     ) -> None: ...
     def drop(
         self,
-        bind: Optional[Union[Engine, Connection]] = ...,
+        bind: Optional[_DDLBind] = ...,
         checkfirst: bool = ...,
     ) -> None: ...
     def tometadata(
@@ -669,12 +674,12 @@ class Sequence(
     def bind(self) -> Optional[Union[Engine, Connection]]: ...
     def create(
         self,
-        bind: Optional[Union[Engine, Connection]] = ...,
+        bind: Optional[_DDLBind] = ...,
         checkfirst: bool = ...,
     ) -> None: ...
     def drop(
         self,
-        bind: Optional[Union[Engine, Connection]] = ...,
+        bind: Optional[_DDLBind] = ...,
         checkfirst: bool = ...,
     ) -> None: ...
 
@@ -816,12 +821,12 @@ class Index(DialectKWArgs, ColumnCollectionMixin, SchemaItem):
     def bind(self) -> Optional[Union[Engine, Connection]]: ...
     def create(
         self: _IDX,
-        bind: Optional[Union[Engine, Connection]] = ...,
+        bind: Optional[_DDLBind] = ...,
         checkfirst: bool = ...,
     ) -> _IDX: ...
     def drop(
         self,
-        bind: Optional[Union[Engine, Connection]] = ...,
+        bind: Optional[_DDLBind] = ...,
         checkfirst: bool = ...,
     ) -> None: ...
 
@@ -838,7 +843,7 @@ class MetaData(SchemaItem):
         bind: Optional[Union[Engine, Connection]] = ...,
         schema: Optional[str] = ...,
         quote_schema: Optional[bool] = ...,
-        naming_convention: Optional[Dict[str, str]] = ...,
+        naming_convention: Optional[Mapping[Any, Any]] = ...,
         info: Optional[MutableMapping[Any, Any]] = ...,
     ) -> None: ...
     def __contains__(self, table_or_key: Any) -> bool: ...
@@ -860,13 +865,13 @@ class MetaData(SchemaItem):
     ) -> None: ...
     def create_all(
         self,
-        bind: Optional[Union[Engine, Connection]] = ...,
+        bind: Optional[_DDLBind] = ...,
         tables: Optional[List[Table]] = ...,
         checkfirst: bool = ...,
     ) -> None: ...
     def drop_all(
         self,
-        bind: Optional[Union[Engine, Connection]] = ...,
+        bind: Optional[_DDLBind] = ...,
         tables: Optional[List[Table]] = ...,
         checkfirst: bool = ...,
     ) -> None: ...

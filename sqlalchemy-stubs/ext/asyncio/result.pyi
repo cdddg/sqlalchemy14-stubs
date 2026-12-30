@@ -14,6 +14,7 @@ from ...engine.result import MergedResult
 from ...engine.result import Result
 from ...engine.result import RMKeyView
 from ...engine.result import Row
+from ...engine.result import TypingKeyIndex as _KeyIndex
 
 # The type of the first column.  Only this is known, because a Row has no type
 # for each of its columns.
@@ -54,7 +55,7 @@ class AsyncResult(AsyncCommon, Generic[_First_co]):
     @overload
     def scalars(self) -> AsyncScalarResult[_First_co]: ...
     @overload
-    def scalars(self, index: int) -> AsyncScalarResult: ...
+    def scalars(self, index: _KeyIndex) -> AsyncScalarResult: ...
     def mappings(self) -> AsyncMappingResult: ...
 
 class AsyncScalarResult(AsyncCommon, Generic[_First_co]):

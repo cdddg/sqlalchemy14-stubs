@@ -3,6 +3,7 @@ from typing import Generic
 from typing import Mapping
 from typing import overload
 from typing import Sequence
+from typing import Tuple
 from typing import Type
 from typing import TypeVar
 from typing import Union
@@ -22,10 +23,15 @@ class _TypeToInstance(Generic[_T]):
     def __set__(self, instance: object, value: _T) -> None: ...
 
 _ExecuteParams = Union[Mapping[Any, Any], Sequence[Mapping[Any, Any]]]
+# exec_driver_sql() also has the parameters of the driver, a tuple for each row
+_DriverParams = Union[
+    _ExecuteParams, Tuple[Any, ...], Sequence[Tuple[Any, ...]]
+]
 _ExecuteOptions = Mapping[Any, Any]
 
 TypingExecuteOptions = _ExecuteOptions
 TypingExecuteParams = _ExecuteParams
+TypingDriverParams = _DriverParams
 TypingTypeToInstance = _TypeToInstance
 
 _T_co = TypeVar("_T_co", covariant=True)

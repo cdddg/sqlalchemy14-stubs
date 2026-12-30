@@ -1,4 +1,6 @@
 from typing import Any
+from typing import Awaitable
+from typing import Callable
 from typing import Dict
 from typing import List
 from typing import Mapping
@@ -6,6 +8,7 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 from typing import Type
+from typing import TypeVar
 from typing import Union
 
 from typing_extensions import Protocol
@@ -24,6 +27,8 @@ from ..sql.compiler import IdentifierPreparer
 from ..sql.compiler import TypeCompiler as TypeCompiler
 from ..sql.schema import Column
 from ..sql.type_api import TypeEngine
+
+_T = TypeVar("_T")
 
 class _DBAPIConnectionBase(Protocol):
     def close(self) -> None: ...
@@ -126,7 +131,9 @@ class Dialect:
         self, url: URL
     ) -> Tuple[Sequence[Any], Mapping[str, Any]]: ...
     @classmethod
-    def type_descriptor(cls, typeobj: Type[TypeEngine[Any]]) -> Any: ...
+    def type_descriptor(
+        cls, typeobj: Union[TypeEngine[Any], Type[TypeEngine[Any]]]
+    ) -> Any: ...
     def initialize(self, connection: Connection) -> None: ...
     def get_columns(
         self,
@@ -367,6 +374,7 @@ class ExceptionContext:
 class AdaptedConnection:
     @property
     def driver_connection(self) -> Any: ...
+    def run_async(self, fn: Callable[[Any], Awaitable[_T]]) -> _T: ...
 
 TypingDBAPIConnection = _DBAPIConnection
 TypingDBAPICursor = _DBAPICursor

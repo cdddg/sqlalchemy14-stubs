@@ -33,6 +33,7 @@ from .._typing import _HasItemValue
 from ..engine import Connection
 from ..engine import Dialect
 from ..engine import Engine
+from ..engine.mock import MockConnection
 from ..util import langhelpers
 
 _T = TypeVar("_T")
@@ -319,12 +320,12 @@ class SchemaType(SchemaEventTarget):
     def bind(self) -> Optional[Union[Engine, Connection]]: ...
     def create(
         self,
-        bind: Optional[Union[Engine, Connection]] = ...,
+        bind: Optional[Union[Engine, Connection, MockConnection]] = ...,
         checkfirst: bool = ...,
     ) -> None: ...
     def drop(
         self,
-        bind: Optional[Union[Engine, Connection]] = ...,
+        bind: Optional[Union[Engine, Connection, MockConnection]] = ...,
         checkfirst: bool = ...,
     ) -> None: ...
 
@@ -366,6 +367,7 @@ class PickleType(TypeDecorator[Any]):
         protocol: Any = ...,
         pickler: Optional[Any] = ...,
         comparator: Optional[Any] = ...,
+        impl: Optional[Union[TypeEngine[Any], Type[TypeEngine[Any]]]] = ...,
     ) -> None: ...
     def __reduce__(self) -> Any: ...
     def bind_processor(self, dialect: Dialect) -> _BindProcessor[Any]: ...

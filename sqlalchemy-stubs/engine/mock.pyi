@@ -1,5 +1,4 @@
 from typing import Any
-from typing import NoReturn
 from typing import TypeVar
 
 from . import base
@@ -23,9 +22,10 @@ class MockConnection(base.Connectable):
     ) -> Compiled: ...
     def create(self, entity: Any, **kwargs: Any) -> None: ...
     def drop(self, entity: Any, **kwargs: Any) -> None: ...
+    # the executor of create_mock_engine()
     def execute(
         self, object_: Any, *multiparams: Any, **params: Any
-    ) -> NoReturn: ...
+    ) -> Any: ...
 
 def create_mock_engine(
     url: Any, executor: Any, **kw: Any

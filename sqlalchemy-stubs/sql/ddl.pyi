@@ -29,16 +29,24 @@ _DDLE = TypeVar("_DDLE", bound=DDLElement)
 
 _Bind = Union[Engine, Connection]
 
+# The arguments are Any: a function can have a more exact type, for example Table
+# for the target.  The keyword arguments are the ones that SQLAlchemy uses, so a
+# function without **kw is an error, like at runtime.  This has no **kw: then a
+# type checker also expects the first arguments as keywords.
 class _DDLElementCallback(Protocol):
     def __call__(
         self,
-        __ddl: DDLElement,
-        __target: Optional[SchemaItem],
-        __bind: _Bind,
+        ddl: Any,
+        target: Any,
+        bind: Any,
+        /,
         *,
-        state: Optional[Any],
-        **kw: Any,
-    ) -> bool: ...
+        state: Any,
+        tables: Any,
+        checkfirst: Any,
+        _ddl_runner: Any,
+        _is_metadata_operation: Any,
+    ) -> Any: ...
 
 class _DDLCompiles(ClauseElement): ...
 
