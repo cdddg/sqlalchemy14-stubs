@@ -97,8 +97,7 @@ def test_naming_convention() -> None:
 
 if TYPE_CHECKING:
 
-    def no_keywords(ddl: Any, target: Any, bind: Any) -> bool:
-        ...
+    def no_keywords(ddl: Any, target: Any, bind: Any) -> bool: ...
 
     DDL("x").execute_if(callable_=no_keywords)  # E
     DDL("x").execute_if(callable_=lambda ddl, target: True)  # E

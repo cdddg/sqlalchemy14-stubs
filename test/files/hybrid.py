@@ -14,15 +14,15 @@ class SomeModel:
     def hp(self) -> float:
         return abs(self.a) / 2 if self.a else 0
 
-    @hp.setter  # type:ignore[no-redef]
+    @hp.setter  # type: ignore[no-redef]
     def hp(self, value: float) -> None:
         self.a = value * 2
 
-    @hp.deleter  # type:ignore[no-redef]
+    @hp.deleter  # type: ignore[no-redef]
     def hp(self):
         self.a = None
 
-    @hp.expression  # type:ignore[no-redef]
+    @hp.expression  # type: ignore[no-redef]
     def hp(cls) -> sa.sql.ClauseElement:
         return sa.func.abs(cls.a) / 2
 

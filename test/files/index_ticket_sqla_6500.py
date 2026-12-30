@@ -4,7 +4,6 @@ from sqlalchemy import Table
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import declarative_base
 
-
 Base = declarative_base()
 
 test_table = Table(

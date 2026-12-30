@@ -55,7 +55,7 @@ class Circle:
         return (self.radius or 0) * 2
 
     def _get_area(self) -> Optional[float]:
-        return self.radius and self.radius ** 2 * 3
+        return self.radius and self.radius**2 * 3
 
     def _set_area(self, value: float) -> None:
         self.radius = (value / 3) ** 0.5
