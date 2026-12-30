@@ -1,6 +1,8 @@
 # fmt: off
 from typing import Any
+from typing import Callable
 from typing import Optional
+from typing import TypeVar
 
 from . import attributes as attributes
 from . import instrumentation as instrumentation
@@ -30,6 +32,8 @@ from ..sql import visitors as visitors
 from ..sql.selectable import LABEL_STYLE_TABLENAME_PLUS_COL as LABEL_STYLE_TABLENAME_PLUS_COL
 from ..util import HasMemoized as HasMemoized
 # fmt: on
+
+_F = TypeVar("_F", bound=Callable[..., Any])
 
 NO_ATTRIBUTE: Any
 
@@ -169,8 +173,10 @@ class Mapper(
 class _OptGetColumnsNotAvailable(Exception): ...
 
 def configure_mappers() -> None: ...
-def reconstructor(fn: Any): ...
-def validates(*names: Any, **kw: Any): ...
+def reconstructor(fn: _F) -> _F: ...
+def validates(
+    *names: str, include_removes: bool = ..., include_backrefs: bool = ...
+) -> Callable[[_F], _F]: ...
 
 class _ColumnMapping(dict):
     mapper: Any = ...
