@@ -88,8 +88,7 @@ def test_listens_for() -> None:
     assert_type(event.contains(engine, "connect", on_connect), bool)
     assert event.contains(engine, "connect", on_connect) is True
 
-    def not_a_listener(connection: Any, record: Any) -> None:
-        ...
+    def not_a_listener(connection: Any, record: Any) -> None: ...
 
     assert event.contains(engine, "connect", not_a_listener) is False
 
@@ -186,5 +185,4 @@ if TYPE_CHECKING:
     class Wrong:
         # it has no effect at runtime, the name is include_removes
         @validates("name", include_remove=True)  # E
-        def check(self, key: str, value: Any, is_remove: bool) -> Any:
-            ...
+        def check(self, key: str, value: Any, is_remove: bool) -> Any: ...
