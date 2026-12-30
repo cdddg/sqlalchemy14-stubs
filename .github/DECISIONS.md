@@ -93,6 +93,13 @@ the stubs keep working with it.
 * Instead: open an issue with a mistake that you made and that was not reported.  The
   type of that function can be fixed alone.
 
+## 10. `@as_declarative` needs an `__init__()` in `Base`
+
+Without it, `User(name="a")` is an error.  [`README.rst`](../README.rst) has an example.
+
+* Why: `@as_declarative` adds `__init__()` when the program runs.  mypy and Pyrefly
+  ignore the type that a decorator of a class returns, so the stubs can not add it.
+
 [#15]: https://github.com/cdddg/sqlalchemy14-stubs/pull/15
 [#16]: https://github.com/cdddg/sqlalchemy14-stubs/pull/16
 [#17]: https://github.com/cdddg/sqlalchemy14-stubs/pull/17
