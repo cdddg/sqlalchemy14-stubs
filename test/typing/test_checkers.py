@@ -1,4 +1,5 @@
 from pathlib import Path
+import shutil
 from typing import Callable
 from typing import Dict
 
@@ -11,6 +12,7 @@ from checkers import compare
 from checkers import Errors
 from checkers import Expected
 from checkers import expected_errors
+from checkers import STUBS
 
 FILES = sorted(path.name for path in CASES.glob("*.py"))
 
@@ -21,6 +23,7 @@ def errors_of(
 ) -> Callable[[str], Errors]:
     """Run each checker only once, for all the files together."""
 
+    checkers.check_installed_stubs()
     cache: Dict[str, Errors] = {}
 
     def go(checker: str) -> Errors:
@@ -81,8 +84,42 @@ def test_expected_errors() -> None:
         Expected(4, CHECKERS, "some text"),
         Expected(5, ("pyrefly",), "other text"),
     ]
-    with pytest.raises(ValueError):
-        expected_errors("a  # E[mypi]")
+    for wrong in ("# E[mypi]", "# E [mypy]", "# E(mypy)", "# e", "# E text"):
+        with pytest.raises(ValueError):
+            expected_errors(f"a  {wrong}")
+
+
+def test_installed_stubs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    paths = {"purelib": str(tmp_path)}
+    monkeypatch.setattr(checkers.sysconfig, "get_paths", lambda: paths)
+    with pytest.raises(RuntimeError, match="not installed"):
+        checkers.check_installed_stubs()
+    installed = tmp_path / STUBS.name
+    shutil.copytree(STUBS, installed)
+    checkers.check_installed_stubs()
+    (installed / "new.pyi").write_text("")
+    with pytest.raises(RuntimeError, match="new.pyi"):
+        checkers.check_installed_stubs()
+    (installed / "new.pyi").unlink()
+    (installed / "types.pyi").write_text("changed")
+    with pytest.raises(RuntimeError, match="types.pyi"):
+        checkers.check_installed_stubs()
+    (installed / "types.pyi").unlink()
+    with pytest.raises(RuntimeError, match="types.pyi"):
+        checkers.check_installed_stubs()
+
+
+def test_unreachable_code_is_reported(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # mypy does not check the last line, so the test must not pass
+    source = "a: int = 1\nassert a is None\nb: str = 1\n"
+    (tmp_path / "test_a.py").write_text(source)
+    monkeypatch.setattr(checkers, "CASES", tmp_path)
+    errors = checkers.run_mypy(tmp_path, plugin=False)
+    assert list(errors) == [("test_a.py", 3)]
 
 
 def test_compare() -> None:

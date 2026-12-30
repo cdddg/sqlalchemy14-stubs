@@ -3,6 +3,9 @@ name: Run tests
 on:
   push:
   pull_request:
+  # a new version of a type checker can break the stubs
+  schedule:
+    - cron: "17 3 * * 1"
 
 env:
   # global env to all steps

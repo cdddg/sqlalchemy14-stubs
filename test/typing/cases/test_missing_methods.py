@@ -45,7 +45,8 @@ def test_result() -> None:
         session.flush()
         result = session.execute(select(User))
         assert_type(result.closed, bool)
-        assert not result.closed
+        closed = result.closed
+        assert not closed
         result.close()
         assert result.closed
 

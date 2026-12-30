@@ -195,7 +195,7 @@ def test_expression_names() -> None:
         LABEL_STYLE_TABLENAME_PLUS_COL,
         PARSE_AUTOCOMMIT,
     ):
-        assert not isinstance(symbol, type)
+        assert isinstance(symbol, int)
     assert str(PARSE_AUTOCOMMIT) == "symbol('PARSE_AUTOCOMMIT')"
 
 

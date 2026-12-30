@@ -67,12 +67,12 @@ def test_read() -> None:
     parent.name = "a"
     parent.children = [Child()]
     assert len(parent.children) == 1
-    assert parent.children[0].id is None
+    assert not parent.children[0].id
     assert parent.other_name.upper() == "A"
-    assert parent.next_id is None
-    assert parent.note is None
-    child: Child = parent.children[0]
-    assert child.parent_id is None
+    assert not parent.next_id
+    assert not parent.note
+    child: Child = parent.children[0]  # E[mypy-plugin]
+    assert not child.parent_id
     parent.point = Point(3, 4)
     assert parent.point.x == 3
 

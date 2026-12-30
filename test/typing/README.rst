@@ -28,6 +28,8 @@ Writing a case
 * Code that must be rejected and can not run goes below
   ``if TYPE_CHECKING:``.
 * Do not use ``# type: ignore``, it hides errors from all checkers.
+* ``Statement is unreachable`` means that mypy does not check the code below,
+  often because of an ``assert x is None``.  Use ``assert not x``.
 
 Running
 -------
@@ -37,7 +39,10 @@ Running
     tox -e typing-pinned
     tox -e typing-pinned -- -k dispose
 
-There are three environments, CI runs all of them:
+Use tox, because the type checkers use the installed stubs.  ``pytest`` alone
+fails when they are not the ones of this repository.
+
+There are three environments, CI runs all of them, also once a week:
 
 * ``typing-oldest`` uses the oldest supported versions of Python and mypy.
 * ``typing-pinned`` uses exact versions of every type checker.
