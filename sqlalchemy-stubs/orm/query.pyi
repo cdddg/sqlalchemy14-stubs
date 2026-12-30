@@ -15,7 +15,7 @@ from typing_extensions import Protocol
 from . import interfaces
 from .session import TypingSessionProtocol as _SessionProtocol
 from .state import InstanceState
-from .._typing import TypingExecuteOptions as _ExecuteOptions
+from .. import util
 from ..sql.annotation import SupportsCloneAnnotations
 from ..sql.base import Executable
 from ..sql.elements import ColumnElement
@@ -123,7 +123,7 @@ class Query(
     def with_transformation(
         self: _TQuery, fn: _WithTransformationFn[_TQuery]
     ) -> _TQuery: ...
-    def get_execution_options(self) -> _ExecuteOptions: ...
+    def get_execution_options(self) -> util.immutabledict[str, Any]: ...
     def execution_options(self: _TQuery, **kwargs: Any) -> _TQuery: ...
     def with_for_update(
         self: _TQuery,

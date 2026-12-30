@@ -175,7 +175,7 @@ def test_compare_and_compile() -> None:
 def test_clause_list() -> None:
     clause = and_(ID == 1, ID == 2)
     assert_type(clause, "BooleanClauseList[ColumnElement[Boolean]]")
-    assert_type(clause.clauses, Any)
+    assert_type(clause.clauses, "List[Any]")
     assert_type(len(clause), int)
     assert_type(list(clause), "List[ColumnElement[Boolean]]")
     assert len(clause) == 2
