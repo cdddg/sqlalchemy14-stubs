@@ -7,6 +7,7 @@ from typing import Callable
 from typing import MutableMapping
 from typing import Optional
 from typing import TYPE_CHECKING
+from typing import Union
 
 from sqlalchemy import select
 from sqlalchemy import text
@@ -99,7 +100,12 @@ def test_connection() -> None:
     async def go(engine: AsyncEngine) -> None:
         connection = await engine.connect()
         assert_type(connection, AsyncConnection)
-        assert_type(connection.sync_connection, Optional[Connection])
+        # it is only None before the connection is started
+        assert engine.connect().sync_connection is None
+        assert_type(connection.sync_connection, Union[Connection, Any])
+        assert connection.sync_connection.in_transaction() is False
+        # a check is possible
+        assert connection.sync_connection is not None
         assert_type(connection.closed, bool)
         assert_type(connection.invalidated, bool)
         assert_type(connection.info, MutableMapping[Any, Any])
@@ -167,6 +173,8 @@ if TYPE_CHECKING:
         with engine.begin():  # E
             pass
         connection = await engine.connect()
+        connection.sync_connection.no_such_method()  # E
+        wrong: int = connection.sync_connection  # E
         connection.execute(RAW).all()  # E
         await connection.execute("select 1")  # E
         await connection.scalar("select 1")  # E

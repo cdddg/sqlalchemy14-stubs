@@ -6,6 +6,7 @@ from typing import MutableMapping
 from typing import NoReturn
 from typing import Optional
 from typing import TypeVar
+from typing import Union
 
 from typing_extensions import Concatenate
 from typing_extensions import ParamSpec
@@ -60,7 +61,8 @@ class AsyncConnection(
 
     engine: AsyncEngine = ...
     sync_engine: Engine = ...
-    sync_connection: Optional[Connection] = ...
+    # None before the connection is started
+    sync_connection: Union[Connection, Any] = ...
     def __init__(
         self,
         async_engine: AsyncEngine,
