@@ -230,12 +230,14 @@ class Column(
     def __get__(
         self: _HasPythonValueType[_T_co, _N_co], instance: object, owner: Any
     ) -> Union[_T_co, _N_co]: ...
+    # None is skipped at runtime, Column("id", None, ForeignKey("a.id")) has the
+    # SQL type of the other column
     @overload
     def __init__(
         self: Column[_TE, Never],
         __name: str,
         __type: Union[_TE, Type[_TE]],
-        *args: SchemaEventTarget,
+        *args: Optional[SchemaEventTarget],
         nullable: Literal[False],
         autoincrement: Union[bool, Literal["auto", "ignore_fk"]] = ...,
         default: Optional[Any] = ...,
@@ -258,7 +260,7 @@ class Column(
         self: Column[_TE, Never],
         __name: str,
         __type: Union[_TE, Type[_TE]],
-        *args: SchemaEventTarget,
+        *args: Optional[SchemaEventTarget],
         primary_key: Literal[True],
         autoincrement: Union[bool, Literal["auto", "ignore_fk"]] = ...,
         default: Optional[Any] = ...,
@@ -281,7 +283,7 @@ class Column(
         self: Column[_TE, None],
         __name: str,
         __type: Union[_TE, Type[_TE]],
-        *args: SchemaEventTarget,
+        *args: Optional[SchemaEventTarget],
         autoincrement: Union[bool, Literal["auto", "ignore_fk"]] = ...,
         default: Optional[Any] = ...,
         doc: Optional[str] = ...,
@@ -303,7 +305,7 @@ class Column(
     def __init__(
         self: Column[_TE, Never],
         __type: Union[_TE, Type[_TE]],
-        *args: SchemaEventTarget,
+        *args: Optional[SchemaEventTarget],
         nullable: Literal[False],
         autoincrement: Union[bool, Literal["auto", "ignore_fk"]] = ...,
         default: Optional[Any] = ...,
@@ -325,7 +327,7 @@ class Column(
     def __init__(
         self: Column[_TE, Never],
         __type: Union[_TE, Type[_TE]],
-        *args: SchemaEventTarget,
+        *args: Optional[SchemaEventTarget],
         primary_key: Literal[True],
         autoincrement: Union[bool, Literal["auto", "ignore_fk"]] = ...,
         default: Optional[Any] = ...,
@@ -347,7 +349,7 @@ class Column(
     def __init__(
         self: Column[_TE, None],
         __type: Union[_TE, Type[_TE]],
-        *args: SchemaEventTarget,
+        *args: Optional[SchemaEventTarget],
         autoincrement: Union[bool, Literal["auto", "ignore_fk"]] = ...,
         default: Optional[Any] = ...,
         doc: Optional[str] = ...,
@@ -369,7 +371,7 @@ class Column(
     def __init__(
         self: Column[sqltypes.NullType, Never],
         __name: str,
-        *args: SchemaEventTarget,
+        *args: Optional[SchemaEventTarget],
         nullable: Literal[False],
         autoincrement: Union[bool, Literal["auto", "ignore_fk"]] = ...,
         default: Optional[Any] = ...,
@@ -391,7 +393,7 @@ class Column(
     def __init__(
         self: Column[sqltypes.NullType, Never],
         __name: str,
-        *args: SchemaEventTarget,
+        *args: Optional[SchemaEventTarget],
         primary_key: Literal[True],
         autoincrement: Union[bool, Literal["auto", "ignore_fk"]] = ...,
         default: Optional[Any] = ...,
@@ -413,7 +415,7 @@ class Column(
     def __init__(
         self: Column[sqltypes.NullType, None],
         __name: str,
-        *args: SchemaEventTarget,
+        *args: Optional[SchemaEventTarget],
         autoincrement: Union[bool, Literal["auto", "ignore_fk"]] = ...,
         default: Optional[Any] = ...,
         doc: Optional[str] = ...,
@@ -434,7 +436,7 @@ class Column(
     @overload
     def __init__(
         self: Column[sqltypes.NullType, Never],
-        *args: SchemaEventTarget,
+        *args: Optional[SchemaEventTarget],
         nullable: Literal[False],
         autoincrement: Union[bool, Literal["auto", "ignore_fk"]] = ...,
         default: Optional[Any] = ...,
@@ -455,7 +457,7 @@ class Column(
     @overload
     def __init__(
         self: Column[sqltypes.NullType, Never],
-        *args: SchemaEventTarget,
+        *args: Optional[SchemaEventTarget],
         primary_key: Literal[True],
         autoincrement: Union[bool, Literal["auto", "ignore_fk"]] = ...,
         default: Optional[Any] = ...,
@@ -476,7 +478,7 @@ class Column(
     @overload
     def __init__(
         self: Column[sqltypes.NullType, None],
-        *args: SchemaEventTarget,
+        *args: Optional[SchemaEventTarget],
         autoincrement: Union[bool, Literal["auto", "ignore_fk"]] = ...,
         default: Optional[Any] = ...,
         doc: Optional[str] = ...,
