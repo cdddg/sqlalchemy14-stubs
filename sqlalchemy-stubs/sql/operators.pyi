@@ -28,6 +28,8 @@ from typing import Type
 from typing import TypeVar
 from typing import Union
 
+from typing_extensions import Literal
+
 from . import sqltypes
 from .elements import ClauseElement
 from .elements import ColumnElement
@@ -95,6 +97,14 @@ class custom_op:
 class ColumnOperators(Operators[ColumnElement[_TE]], Generic[_TE]):
     # op requires custom override
     @overload
+    def op(  # type: ignore[overload-overlap]
+        self,
+        opstring: Any,
+        precedence: int = ...,
+        *,
+        is_comparison: Literal[True],
+    ) -> Callable[[Any], ColumnElement[sqltypes.Boolean]]: ...
+    @overload
     def op(
         self,
         opstring: Any,
@@ -109,6 +119,9 @@ class ColumnOperators(Operators[ColumnElement[_TE]], Generic[_TE]):
         is_comparison: bool = ...,
         return_type: Union[Type[_OTE], _OTE] = ...,
     ) -> Callable[[Any], ColumnElement[_OTE]]: ...
+    def bool_op(
+        self, opstring: Any, precedence: int = ...
+    ) -> Callable[[Any], ColumnElement[sqltypes.Boolean]]: ...
     timetuple: Any = ...
     # TODO https://github.com/sqlalchemy/sqlalchemy2-stubs/issues/114
     #  Can we also limit the "other" parameter? Most should be
