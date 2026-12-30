@@ -64,8 +64,7 @@ class InspectionAttr:
     extension_type: Any = ...
 
 class InspectionAttrInfo(InspectionAttr):
-    @util.memoized_property
-    def info(self) -> Dict[Any, Any]: ...
+    info: Dict[Any, Any] = ...
 
 class _MappedAttribute:
     # The attribute of a declarative class, it is replaced when the class is

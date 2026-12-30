@@ -3,9 +3,11 @@ from typing import Any
 from typing import Callable
 from typing import Dict
 from typing import Iterator
+from typing import List
 from typing import MutableMapping
 from typing import Optional
 from typing import Sequence
+from typing import Set
 from typing import Tuple
 from typing import Type
 from typing import TypeVar
@@ -41,12 +43,15 @@ from ..sql.util import ClauseAdapter as ClauseAdapter
 from ..sql.util import join_condition as join_condition
 from ..sql.util import selectables_overlap as selectables_overlap
 from ..sql.util import visit_binary_product as visit_binary_product
+from ..util.langhelpers import TypingSymbol as _symbol
 
-def remote(expr: Any): ...
-def foreign(expr: Any): ...
+# The result is an annotated copy of the argument.
+def remote(expr: _E) -> _E: ...
+def foreign(expr: _E) -> _E: ...
 
 _T = TypeVar("_T")
 _RP = TypeVar("_RP", bound=RelationshipProperty[Any])
+_E = TypeVar("_E")
 
 _OrderByArgument = Union[
     Literal[False],
@@ -67,20 +72,21 @@ class RelationshipProperty(StrategizedProperty[_T]):
     inherit_cache: bool
     uselist: Optional[bool]
     argument: Any
-    secondary: Any
-    primaryjoin: Any
-    secondaryjoin: Any
+    # Any, it is a Table most of the time, and a FromClause does not have a name
+    secondary: Optional[Any]
+    primaryjoin: elements.ColumnElement[sqltypes.Boolean]
+    secondaryjoin: Optional[elements.ColumnElement[sqltypes.Boolean]]
     post_update: bool
-    direction: Any
-    viewonly: Any
-    sync_backref: Any
+    direction: _symbol
+    viewonly: bool
+    sync_backref: Optional[bool]
     lazy: str
-    single_parent: Any
+    single_parent: bool
     collection_class: Optional[Union[Type[Any], Callable[[], Any]]]
     passive_deletes: Union[bool, Literal["all"]]
     cascade_backrefs: bool
     passive_updates: bool
-    remote_side: Any
+    remote_side: Set[schema.Column[Any, Any]]
     enable_typechecks: bool  # NOTE: not documented
     query_class: Any
     innerjoin: Union[bool, str]
@@ -89,7 +95,9 @@ class RelationshipProperty(StrategizedProperty[_T]):
     active_history: bool
     join_depth: Optional[int]
     omit_join: Optional[Literal[False]]
-    local_remote_pairs: Any  # NOTE: not documented
+    local_remote_pairs: List[
+        Tuple[schema.Column[Any, Any], schema.Column[Any, Any]]
+    ]  # NOTE: not documented
     bake_queries: bool
     load_on_pending: bool
     comparator_factory: Any

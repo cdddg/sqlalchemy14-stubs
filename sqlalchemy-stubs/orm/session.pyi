@@ -24,6 +24,7 @@ from .mapper import Mapper
 from .path_registry import PathRegistry
 from .query import Query
 from .state import InstanceState
+from .state import TypingIdentityKey as _IdentityKey
 from .. import util
 from .._typing import _MappedValue
 from .._typing import TypingExecuteOptions as _ExecuteOptions
@@ -207,7 +208,7 @@ else:
 
 class _SessionClassMethodNoIoTypingCommon:
     @classmethod
-    def identity_key(cls, *args: Any, **kwargs: Any) -> Any: ...
+    def identity_key(cls, *args: Any, **kwargs: Any) -> _IdentityKey: ...
     @classmethod
     def object_session(cls, instance: Any) -> Optional[Session]: ...
 
