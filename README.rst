@@ -9,8 +9,6 @@ This is an unofficial fork of `sqlalchemy2-stubs
 <https://github.com/sqlalchemy/sqlalchemy2-stubs>`_.  It gives the attributes of
 your models their Python types, without the mypy plugin::
 
-    Base: Any = declarative_base()  # mypy needs this annotation
-
     class User(Base):
         __tablename__ = "user"
         id = Column(Integer, primary_key=True)
@@ -25,8 +23,11 @@ Without the plugin               sqlalchemy2-stubs    sqlalchemy14-stubs
 ``session.query(User).first()``  ``Optional[Any]``    ``Optional[User]``
 ===============================  ===================  ==================
 
-A column is ``Optional`` unless it is a primary key or has ``nullable=False``, so
-you may see new errors.
+* A column is ``Optional`` unless it is a primary key or has ``nullable=False``, so
+  you may see new errors.
+* Write the type of a relationship like above, or its value is ``Any``.
+* Write the type of a column also when it has a ``ForeignKey``, like
+  ``Column(Integer, ForeignKey("user.id"))``.
 
 Installation
 ------------
@@ -37,18 +38,23 @@ Uninstall other SQLAlchemy stubs **first**, because they use the same directory:
     pip install git+https://github.com/cdddg/sqlalchemy14-stubs
 
 * There are no releases yet.  Add ``@`` and a commit hash to the URL to pin it.
-* You need Python 3.8 or newer, and mypy 1.9 or newer if you use mypy.
-* Do not install ``sqlalchemy[mypy]``, it brings ``sqlalchemy2-stubs`` back.
+* You need Python 3.8 or newer.
 * Uninstall this package when you upgrade to SQLAlchemy 2.0, which has its own types.
 
-If you use the mypy plugin
---------------------------
+For mypy users
+--------------
 
-Remove it from your mypy configuration.  In the same change:
+You need mypy 1.9 or newer.  With ``strict``, turn off one check in ``mypy.ini``,
+because ``Base`` is ``Any``::
 
-* Remove annotations like ``id: int`` or ``id: Mapped[int]`` from columns.
-* Write ``Base`` and the relationships like in the example above.
-* Give a column with only a ``ForeignKey`` its type, or its value is ``Any``.
+    [mypy]
+    strict = True
+    disallow_subclassing_any = False
+
+* Write ``Base: Any = declarative_base()``, mypy needs the annotation.
+* Remove the SQLAlchemy plugin.  Also remove annotations like ``id: int`` or
+  ``id: Mapped[int]`` from columns, they are errors without it.
+* Do not install ``sqlalchemy[mypy]``, it brings ``sqlalchemy2-stubs`` back.
 
 Help and license
 ----------------
