@@ -15,18 +15,23 @@ from .._typing import TypingExecuteOptions as _ExecuteOptions
 from ..future import Engine as FutureEngine
 from ..pool import Pool
 
-TypingDebug = _Debug = Literal["debug"]
-TypingIsolationLevel = _IsolationLevel = Literal[
+_Debug = Literal["debug"]
+_IsolationLevel = Literal[
     "SERIALIZABLE",
     "REPEATABLE READ",
     "READ COMMITTED",
     "READ UNCOMMITTED",
     "AUTOCOMMIT",
+    "SNAPSHOT",
 ]
-TypingParamStyle = _ParamStyle = Literal[
-    "qmark", "numeric", "named", "format", "pyformat"
-]
-TypingResetOnReturn = _ResetOnReturn = Literal["rollback", "commit"]
+_ParamStyle = Literal["qmark", "numeric", "named", "format", "pyformat"]
+_ResetOnReturn = Union[bool, Literal["rollback", "commit", "none"]]
+
+# Not one assignment with two names, mypy does not use that as an alias.
+TypingDebug = _Debug
+TypingIsolationLevel = _IsolationLevel
+TypingParamStyle = _ParamStyle
+TypingResetOnReturn = _ResetOnReturn
 
 @overload
 def create_engine(
