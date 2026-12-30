@@ -4,6 +4,7 @@ from typing import Any
 from typing import List
 from typing import Optional
 from typing import TYPE_CHECKING
+from typing import Union
 
 from sqlalchemy import Column
 from sqlalchemy import ForeignKey
@@ -81,8 +82,8 @@ def test_types() -> None:
     def check(parent: Parent) -> None:
         assert_type(parent.children, Any)  # E[mypy-plugin]
         assert_type(parent.other_name, Any)  # E[mypy-plugin]
-        assert_type(parent.next_id, Any)  # E[mypy-plugin]
-        assert_type(parent.note, Any)  # E[mypy-plugin]
+        assert_type(parent.next_id, Union[int, Any])  # E[mypy-plugin]
+        assert_type(parent.note, Optional[str])
 
     check(Parent())
     check(SpecialParent())

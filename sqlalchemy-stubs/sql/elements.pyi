@@ -32,6 +32,7 @@ from .traversals import HasCopyInternals
 from .traversals import MemoizedHasCacheKey
 from .visitors import Traversible
 from .. import util
+from .._typing import _HasPythonValue
 from ..engine import Connection
 from ..engine import Dialect
 from ..engine import Engine
@@ -102,6 +103,12 @@ def not_(
     clause: Any,
 ) -> UnaryExpression[sqltypes.NullType]: ...
 
+_V = TypeVar("_V")
+
+class _HasSQLType(Protocol[_T_co]):
+    @property
+    def type(self) -> _HasPythonValue[_T_co]: ...
+
 class ClauseElement(
     roles.SQLRole,
     SupportsWrappingAnnotations,
@@ -161,6 +168,11 @@ class ColumnElement(
     ) -> Union[_COLE, Grouping[_TE], AsBoolean[_COLE]]: ...
     # not a memoized_property, a subclass has a value: type = DateTime()
     type: _TE = ...
+    # Only for the stubs, column_property() and deferred() use it.  It is not known
+    # if the value can be None, "Any" means that a check for None is not needed.
+    def _typing_property_value(
+        self: _HasSQLType[_V],
+    ) -> Union[_V, Any]: ...
     @HasMemoized.memoized_attribute
     def comparator(self) -> type_api.TypeEngine.Comparator[_TE]: ...
     def __getattr__(self, key: Any) -> Any: ...

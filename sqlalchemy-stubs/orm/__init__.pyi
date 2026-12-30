@@ -95,8 +95,12 @@ composite = CompositeProperty
 _BackrefResult = Tuple[str, Mapping[str, Any]]
 
 def backref(name: str, **kwargs: Any) -> _BackrefResult: ...
-def deferred(*columns: Any, **kw: Any) -> ColumnProperty: ...
-def query_expression(default_expr: Any = ...) -> ColumnProperty: ...
+
+# This is a function.  It is not one here, because the mypy plugin does not know a
+# function with overloads.
+deferred = ColumnProperty
+
+def query_expression(default_expr: Any = ...) -> ColumnProperty[Any]: ...
 
 mapper = Mapper
 synonym = SynonymProperty
