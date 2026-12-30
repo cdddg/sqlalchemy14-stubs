@@ -7,6 +7,7 @@ import re
 import shutil
 import subprocess
 import sys
+import sysconfig
 from typing import Dict
 from typing import List
 from typing import NamedTuple
@@ -22,6 +23,8 @@ CHECKERS = ("mypy", "mypy-plugin", "pyright", "pyrefly")
 Errors = Dict[Tuple[str, int], List[str]]
 
 _expected_re = re.compile(r"#\s*E(?:\[([\w,\s-]+)\])?(?::\s*(.+?))?\s*$")
+# also finds a marker with a mistake, such as "# E [mypy]"
+_marker_re = re.compile(r"#\s*[Ee]\b")
 _mypy_re = re.compile(r"^(.+?\.pyi?):(\d+): error: (.*)$")
 
 
@@ -36,6 +39,8 @@ def expected_errors(source: str) -> List[Expected]:
     for num, line in enumerate(source.splitlines(), 1):
         match = _expected_re.search(line)
         if match is None:
+            if _marker_re.search(line):
+                raise ValueError(f"line {num}: wrong marker in {line!r}")
             continue
         names, text = match.groups()
         checkers = (
@@ -69,6 +74,32 @@ def compare(
         if line not in wanted:
             problems.append(f"line {line}: unexpected {messages}")
     return problems
+
+
+def check_installed_stubs() -> None:
+    """The type checkers use the installed stubs, not the ones of this
+    repository.  Fail if they are different."""
+
+    installed = Path(sysconfig.get_paths()["purelib"]) / STUBS.name
+    if not installed.is_dir():
+        raise RuntimeError("the stubs are not installed, use tox")
+    names = {
+        file.relative_to(folder)
+        for folder in (STUBS, installed)
+        for file in folder.rglob("*.pyi")
+    }
+    different = [
+        name.as_posix()
+        for name in sorted(names)
+        if not (STUBS / name).is_file()
+        or not (installed / name).is_file()
+        or (STUBS / name).read_bytes() != (installed / name).read_bytes()
+    ]
+    if different:
+        raise RuntimeError(
+            f"the installed stubs are not the ones of this repository, use "
+            f"tox or install them again: {different}"
+        )
 
 
 def _run(args: List[str], ok: Tuple[int, ...]) -> str:
@@ -109,6 +140,8 @@ def run_mypy(tmp: Path, plugin: bool) -> Errors:
         [
             "mypy",
             "--strict",
+            # mypy does not check code that it thinks is never reached
+            "--warn-unreachable",
             "--no-pretty",
             "--no-color-output",
             "--no-error-summary",

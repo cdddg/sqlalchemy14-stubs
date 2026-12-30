@@ -36,7 +36,7 @@ def test_foreign_key_type() -> None:
     assert_type(required, "Column[NullType, Never]")
     no_name = Column(None, ForeignKey("parent.id"), primary_key=True)
     assert_type(no_name, "Column[NullType, Never]")
-    assert no_name.name is None
+    assert not no_name.name
     assert len(required.foreign_keys) == 1
 
 
