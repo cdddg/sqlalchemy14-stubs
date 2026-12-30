@@ -1,7 +1,9 @@
-"""A column of a Row which has the name of a method of Sequence."""
+"""A Row: a column which has the name of a method of Sequence, and the keys."""
 
 from typing import Any
 from typing import List
+from typing import Mapping
+from typing import Optional
 from typing import TYPE_CHECKING
 
 from sqlalchemy import create_engine
@@ -9,6 +11,7 @@ from sqlalchemy import func
 from sqlalchemy import literal
 from sqlalchemy import select
 from sqlalchemy.engine import Row
+from sqlalchemy.engine.result import RMKeyView
 from sqlalchemy.orm import Session
 from typing_extensions import assert_type
 
@@ -49,11 +52,26 @@ def test_sequence() -> None:
     _, _, name = row
     assert name == "a"
     keys = row.keys()
-    assert_type(keys, List[str])
+    assert_type(keys, RMKeyView)
     assert list(keys) == ["count", "index", "name"]
+    assert "name" in keys
+
+
+def test_mapping() -> None:
+    with Session(create_engine("sqlite://")) as session:
+        stmt = select(literal(7).label("a"))
+        mappings = session.execute(stmt).mappings()
+        row = mappings.fetchone()
+        assert_type(row, Optional[Mapping[Any, Any]])
+        assert row is not None
+        assert row["a"] == 7
+        assert mappings.fetchone() is None
 
 
 if TYPE_CHECKING:
     row: Row = fetch_row()
     len(row) + "a"  # E
     row.keys().no_such_method  # E
+    # not a list
+    row.keys()[0]  # E
+    Session().execute(select(literal(7))).mappings().fetchone()["a"]  # E
