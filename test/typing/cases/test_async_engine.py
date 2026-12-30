@@ -104,7 +104,7 @@ def test_connection() -> None:
         assert_type(connection.invalidated, bool)
         assert_type(connection.info, MutableMapping[Any, Any])
         assert connection.info == {}
-        assert_type(connection.default_isolation_level, Any)
+        assert_type(connection.default_isolation_level, str)
         assert connection.default_isolation_level == "SERIALIZABLE"
         assert await connection.get_isolation_level() == "SERIALIZABLE"
         # it has no argument in SQLAlchemy 1.4, and returns the level
@@ -187,6 +187,6 @@ if TYPE_CHECKING:
         connection.begin().start().is_active  # E
         engine.raw_connection().cursor  # E
         engine.begin().start().closed  # E
-        assert_type(await connection.get_isolation_level(), Any)
+        assert_type(await connection.get_isolation_level(), str)
         assert_type(await connection.set_isolation_level(), Any)
         assert_type(await connection.scalar(RAW), Any)

@@ -68,8 +68,8 @@ def test_connection() -> None:
         assert_type(connection.invalidated, bool)
         assert_type(connection.info, "MutableMapping[Any, Any]")
         assert_type(connection.dialect.name, str)
-        assert_type(connection.default_isolation_level, Any)
-        assert_type(connection.get_isolation_level(), Any)
+        assert_type(connection.default_isolation_level, str)
+        assert_type(connection.get_isolation_level(), str)
         assert_type(connection.get_execution_options(), "Mapping[Any, Any]")
         assert_type(
             connection.execution_options(stream_results=True), Connection
