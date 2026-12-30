@@ -8,6 +8,8 @@ in this repository, not in the repositories of SQLAlchemy.
   [`test/typing/README.rst`](../test/typing/README.rst).
 * Correct code must not be rejected.  When a type can not be expressed, the stubs
   accept more.
+* [`DECISIONS.md`](DECISIONS.md) explains choices that may look like mistakes.  Please
+  read it before you propose a change.
 
 ## Typing features
 
