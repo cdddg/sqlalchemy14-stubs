@@ -19,7 +19,6 @@ from sqlalchemy import select
 from sqlalchemy import String
 from sqlalchemy import text
 from sqlalchemy.sql import ColumnElement
-from sqlalchemy.sql.elements import BooleanClauseList
 from sqlalchemy.sql.elements import UnaryExpression
 from sqlalchemy.sql.sqltypes import NullType
 from typing_extensions import assert_type
@@ -103,12 +102,8 @@ def test_boolean() -> None:
     assert_type((ID > 1) & (ID < 9), "ColumnElement[Boolean]")
     assert_type((ID > 1) | (ID < 9), "ColumnElement[Boolean]")
     assert_type(~(ID > 1), "ColumnElement[Boolean]")
-    assert_type(
-        and_(ID > 1, ID < 9), "BooleanClauseList[ColumnElement[Boolean]]"
-    )
-    assert_type(
-        or_(ID > 1, ID < 9), "BooleanClauseList[ColumnElement[Boolean]]"
-    )
+    assert_type(and_(ID > 1, ID < 9), "ColumnElement[Boolean]")
+    assert_type(or_(ID > 1, ID < 9), "ColumnElement[Boolean]")
     assert_type(not_(ID > 1), "ColumnElement[Boolean]")
     assert_type(not_(and_(ID > 1, ID < 9)), "ColumnElement[Boolean]")
     assert_type(not_(ID.in_([1])), "ColumnElement[Boolean]")

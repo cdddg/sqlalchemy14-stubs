@@ -231,9 +231,14 @@ def test_exists() -> None:
     assert_type(where.correlate(user), Exists)
     assert_type(where.correlate_except(address), Exists)
     assert_type(where.select(), "Select[Any]")
+    assert_type(exists().where(user.c.id == 1, user.c.name == "a"), Exists)
     assert_type(~where, "ColumnElement[Boolean]")
     assert connection.execute(STMT.where(where)).one() == (1, "a")
     assert connection.execute(STMT.where(~where)).one() == (2, "b")
+    both = exists().where(
+        address.c.user_id == user.c.id, address.c.user_id == 2
+    )
+    assert connection.execute(STMT.where(both)).all() == []
 
 
 if TYPE_CHECKING:

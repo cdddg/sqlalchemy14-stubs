@@ -1,6 +1,5 @@
 """`sqlalchemy/sqlalchemy2-stubs#240`: and_() and or_() with True or False."""
 
-from typing import Any
 from typing import List
 from typing import Optional
 from typing import TYPE_CHECKING
@@ -14,7 +13,7 @@ from sqlalchemy import select
 from sqlalchemy import sql
 from sqlalchemy import Table
 from sqlalchemy import true
-from sqlalchemy.sql.elements import BooleanClauseList
+from sqlalchemy.sql.elements import BinaryExpression
 from sqlalchemy.sql.elements import ColumnElement
 from sqlalchemy.sql.sqltypes import Boolean
 from typing_extensions import assert_type
@@ -38,8 +37,8 @@ def test_conditional() -> None:
 def test_literal() -> None:
     assert str(and_(True, table.c.a == 1)) == "t.a = :a_1"
     assert str(or_(False, table.c.a == 1)) == "t.a = :a_1"
-    assert_type(and_(True, table.c.a == 1), "BooleanClauseList[Any]")
-    assert_type(or_(False, table.c.a == 1), "BooleanClauseList[Any]")
+    assert_type(and_(True, table.c.a == 1), "ColumnElement[Boolean]")
+    assert_type(or_(False, table.c.a == 1), "ColumnElement[Boolean]")
     assert str(and_(True)) == "true"
     assert str(or_(False)) == "false"
 
@@ -54,11 +53,41 @@ def test_list_of_criteria() -> None:
 def test_only_expressions() -> None:
     # the type is the same as without bool
     criteria = and_(table.c.a == 1, table.c.b == 2)
-    assert_type(criteria, "BooleanClauseList[ColumnElement[Boolean]]")
-    assert isinstance(criteria, BooleanClauseList)
+    assert_type(criteria, "ColumnElement[Boolean]")
     criteria = or_(table.c.a == 1, table.c.b == 2)
-    assert_type(criteria, "BooleanClauseList[ColumnElement[Boolean]]")
+    assert_type(criteria, "ColumnElement[Boolean]")
     assert str(and_(table.c.a == 1, true())) == "t.a = :a_1"
+
+
+def test_one_expression() -> None:
+    # this is not a BooleanClauseList when the program runs
+    assert_type(or_(table.c.a == 1), "ColumnElement[Boolean]")
+    assert isinstance(or_(table.c.a == 1), BinaryExpression)
+    assert isinstance(and_(table.c.a == 1), BinaryExpression)
+
+
+def test_list_that_starts_with_or() -> None:
+    criteria = [or_(table.c.a == 1, table.c.b == 2)]
+    criteria.append(table.c.a > 3)
+    criteria.extend([table.c.b < 4, table.c.b.is_(None)])
+    assert_type(criteria, "List[ColumnElement[Boolean]]")
+    assert str(and_(*criteria)) == (
+        "(t.a = :a_1 OR t.b = :b_1) AND t.a > :a_2 AND t.b < :b_2 "
+        "AND t.b IS NULL"
+    )
+
+
+def test_generator() -> None:
+    values = [1, 2]
+    criteria = or_(table.c.a == value for value in values)
+    assert_type(criteria, "ColumnElement[Boolean]")
+    assert str(criteria) == "t.a = :a_1 OR t.a = :a_2"
+    criteria = and_(table.c.a != value for value in values)
+    assert_type(criteria, "ColumnElement[Boolean]")
+    assert str(criteria) == "t.a != :a_1 AND t.a != :a_2"
+    assert str(sql.or_(table.c.a == value for value in values)) == (
+        "t.a = :a_1 OR t.a = :a_2"
+    )
 
 
 def test_nested() -> None:
@@ -72,6 +101,10 @@ if TYPE_CHECKING:
     and_(table.c.a == 1, "a = 1")  # E
     or_(1, table.c.a == 1)  # E
     and_(True, [table.c.a == 1])  # E
+    or_([table.c.a == 1])  # E
+    or_(name for name in ["a = 1"])  # E
+    and_(name for name in ["a = 1"])  # E
+    and_(True, (table.c.a == value for value in [1]))  # E
     # valid SQL, but "AND NULL" is never what was meant
     and_(None, table.c.a == 1)  # E
     or_(True, object())  # E
