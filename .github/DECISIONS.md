@@ -83,6 +83,16 @@ SQLAlchemy 2.0 has its own types and is not supported.
 The plugin is a part of SQLAlchemy, not of the stubs.  Its tests run in CI, so that
 the stubs keep working with it.
 
+## 9. Many arguments of functions are `Any`
+
+`select(User).order_by(1.5)` is not reported.  There is no plan to change all of them.
+
+* Why: most of these arguments accept many kinds of values.  `order_by()` accepts
+  `"name"`, `User.name`, `User.name.desc()`, `text("name")` and more, and a list of
+  them that is not complete rejects correct code.
+* Instead: open an issue with a mistake that you made and that was not reported.  The
+  type of that function can be fixed alone.
+
 [#15]: https://github.com/cdddg/sqlalchemy14-stubs/pull/15
 [#16]: https://github.com/cdddg/sqlalchemy14-stubs/pull/16
 [#17]: https://github.com/cdddg/sqlalchemy14-stubs/pull/17
