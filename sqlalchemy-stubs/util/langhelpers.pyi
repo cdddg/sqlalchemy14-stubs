@@ -193,6 +193,7 @@ class hybridmethod:
     def classlevel(self: _HM, func: Any) -> _HM: ...
 
 class _symbol(int):
+    name: str = ...
     def __new__(
         self,
         name: Any,
