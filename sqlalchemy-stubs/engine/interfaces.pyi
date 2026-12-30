@@ -215,6 +215,10 @@ class Dialect:
         schema: Optional[str] = ...,
         **kw: Any,
     ) -> bool: ...
+    # only PostgreSQL has this in SQLAlchemy 1.4
+    def has_schema(
+        self, connection: Union[Connection, Engine], schema: str
+    ) -> bool: ...
     def has_index(
         self,
         connection: Connection,
