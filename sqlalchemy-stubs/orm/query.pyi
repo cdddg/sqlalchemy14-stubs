@@ -18,7 +18,7 @@ from .state import InstanceState
 from .._typing import TypingExecuteOptions as _ExecuteOptions
 from ..sql.annotation import SupportsCloneAnnotations
 from ..sql.base import Executable
-from ..sql.elements import BooleanClauseList
+from ..sql.elements import ColumnElement
 from ..sql.elements import GroupedElement
 from ..sql.elements import Label
 from ..sql.selectable import TypingSelectFromElements as _SelectFromElements
@@ -32,6 +32,7 @@ from ..sql.selectable import ScalarSelect
 from ..sql.selectable import Select
 from ..sql.selectable import SelectBase
 from ..sql.selectable import SelectStatementGrouping
+from ..sql.selectable import Subquery
 from ..util.langhelpers import TypingSymbol as _symbol
 
 _T = TypeVar("_T")
@@ -63,7 +64,7 @@ class Query(
         name: Optional[str] = ...,
         with_labels: bool = ...,
         reduce_columns: bool = ...,
-    ) -> Alias: ...
+    ) -> Subquery: ...
     def cte(self, name: Optional[str] = ..., recursive: bool = ...) -> CTE: ...
     def label(self, name: str) -> Label[Any]: ...
     def as_scalar(self) -> ScalarSelect: ...
@@ -82,7 +83,7 @@ class Query(
     def set_label_style(self: _TQuery, style: _symbol) -> _TQuery: ...
     def enable_assertions(self: _TQuery, value: bool) -> _TQuery: ...
     @property
-    def whereclause(self) -> BooleanClauseList[Any]: ...
+    def whereclause(self) -> Optional[ColumnElement[Any]]: ...
     def with_polymorphic(
         self: _TQuery,
         cls_or_mappers: Any,

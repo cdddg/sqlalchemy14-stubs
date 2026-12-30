@@ -19,6 +19,7 @@ from .elements import collate as collate
 from .elements import CollectionAggregate as CollectionAggregate
 from .elements import ColumnClause as ColumnClause
 from .elements import ColumnElement as ColumnElement
+from .elements import distinct as distinct
 from .elements import Extract as Extract
 from .elements import False_ as False_
 from .elements import FunctionFilter as FunctionFilter
@@ -118,7 +119,6 @@ nulls_last = UnaryExpression._create_nulls_last
 nullslast = UnaryExpression._create_nulls_last
 asc = UnaryExpression._create_asc
 desc = UnaryExpression._create_desc
-distinct = UnaryExpression._create_distinct
 type_coerce = TypeCoerce
 true = True_._instance
 false = False_._instance
