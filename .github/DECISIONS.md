@@ -30,7 +30,7 @@ annotation with `Mapped`.
   Pyrefly can not run a mypy plugin.
 * Cost: a `Column` in a class that is not a model, like a `NamedTuple`, is also read
   as its value.  mypy 1.9 or newer is needed.
-* More: #16
+* More: [#16]
 
 ## 3. `id: Mapped[int] = Column(Integer)` is an error without the plugin
 
@@ -48,7 +48,7 @@ annotation with `Mapped`.
   depends on the foreign keys.  An error would reject every relationship of an
   existing program.
 * Instead: `posts: "RelationshipProperty[List[Post]]" = relationship("Post")`.
-* More: #17, #19
+* More: [#17], [#19]
 
 ## 5. Writing to an attribute is not checked
 
@@ -56,7 +56,7 @@ annotation with `Mapped`.
 
 * Why: a SQL expression is also correct there, like `user.count = User.count + 1`.
   A check would also reject a `list[float]` for `ARRAY(Numeric)`.
-* More: #16, #19
+* More: [#16], [#19]
 
 ## 6. `Session.execute()` returns a `CursorResult` for INSERT, UPDATE and DELETE
 
@@ -65,7 +65,7 @@ It returns a `Result` for everything else.
 * Why: `rowcount` is only in `CursorResult`.
 * Cost: a subclass that overrides `execute()` with `-> Result` is an error.  It can
   use `-> Any`.
-* More: #21
+* More: [#21]
 
 ## 7. Old versions are supported
 
@@ -76,9 +76,15 @@ SQLAlchemy 2.0 has its own types and is not supported.
 * Why: as many programs with SQLAlchemy 1.4 as possible can use the stubs.  mypy 1.4
   to 1.8 report an error for `Column[Integer]`.
 * Cost: new typing features have to wait, see [CONTRIBUTING.md](CONTRIBUTING.md).
-* More: #15, #16
+* More: [#15], [#16]
 
 ## 8. Problems of the mypy plugin are not fixed here
 
 The plugin is a part of SQLAlchemy, not of the stubs.  Its tests run in CI, so that
 the stubs keep working with it.
+
+[#15]: https://github.com/cdddg/sqlalchemy14-stubs/pull/15
+[#16]: https://github.com/cdddg/sqlalchemy14-stubs/pull/16
+[#17]: https://github.com/cdddg/sqlalchemy14-stubs/pull/17
+[#19]: https://github.com/cdddg/sqlalchemy14-stubs/pull/19
+[#21]: https://github.com/cdddg/sqlalchemy14-stubs/pull/21
