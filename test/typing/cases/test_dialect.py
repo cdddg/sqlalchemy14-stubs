@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 
 from sqlalchemy import ARRAY
 from sqlalchemy import column
+from sqlalchemy import create_engine
 from sqlalchemy import Integer
 from sqlalchemy import select
 from sqlalchemy.dialects import firebird
@@ -21,6 +22,7 @@ from sqlalchemy.dialects.postgresql.psycopg2 import PGDialect_psycopg2
 from sqlalchemy.dialects.sqlite.pysqlite import SQLiteDialect_pysqlite
 from sqlalchemy.dialects.sybase.pyodbc import SybaseDialect_pyodbc
 from sqlalchemy.engine import Dialect
+from sqlalchemy.pool import StaticPool
 from typing_extensions import assert_type
 
 
@@ -44,6 +46,21 @@ def test_dialect() -> None:
     assert postgresql.dialect is PGDialect_psycopg2
     assert sqlite.dialect is SQLiteDialect_pysqlite
     assert sybase.dialect is SybaseDialect_pyodbc
+
+
+def test_has_schema() -> None:
+    engine = create_engine("sqlite://", poolclass=StaticPool)
+
+    def check(dialect: Dialect) -> None:
+        with engine.connect() as connection:
+            assert_type(dialect.has_schema(connection, "a"), bool)
+            assert dialect.has_schema(connection, "a")
+        assert not dialect.has_schema(engine, "b")
+
+    # the statement of PostgreSQL, with a table that has the same name
+    engine.execute("create table pg_namespace (nspname varchar)")
+    engine.execute("insert into pg_namespace values ('a')")
+    check(postgresql.dialect())
 
 
 def test_compile() -> None:
@@ -72,3 +89,7 @@ def test_function_any() -> None:
 if TYPE_CHECKING:
     compiled(postgresql.dialect)  # E
     postgresql.dialect().no_such_method()  # E
+
+    def rejected(dialect: Dialect) -> None:
+        dialect.has_schema("a")  # E
+        dialect.has_schema(create_engine("sqlite://"))  # E
